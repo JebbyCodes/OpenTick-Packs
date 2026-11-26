@@ -46,7 +46,14 @@
   </section>
 
   <p id="status" class="status" role="status">Loading the library…</p>
+  <p id="usage-status" class="status bad" role="status" hidden></p>
   <ul id="grid" class="grid"></ul>
+
+  <section id="usage" class="about-used" aria-labelledby="usage-h" hidden>
+    <h2 id="usage-h">About the “Used” numbers</h2>
+    <p>They come from people who chose to turn on <b>usage counts</b> in OpenTick; it is off unless you turn it on. A pack is counted once per device, the first time it is really used (saving or ticking off an entry, running an action, or picking one of its themes). <b>Downloading a pack or adding it is not counted</b>, so this is not a download count, and because it is opt-in the real number of people using a pack is higher.</p>
+    <p>Only the pack’s id and a random code are sent. Nothing from your entries, no name, no account, no device identifier. <a href="https://github.com/JebbyCodes/OpenTick-Packs/blob/main/usage/README.md" rel="noopener">How it works</a></p>
+  </section>
 
   <section class="share">
     <h2>Made something good?</h2>
@@ -55,7 +62,7 @@
 </main>
 
 <footer class="wrap foot">
-  <p>Packs are <b>data only</b>: sections, entries and colours. They contain no code and cannot read anything you have in OpenTick, and you see what is inside before anything is added. Each pack has its own licence, shown on its page.</p>
+  <p>Packs are <b>data only</b>: sections, entries and colours, with no code in them. A pack cannot read or change what you already have unless it asks for a permission (for example to make a task from an entry); OpenTick shows that request before the pack is added and you choose what to allow. You see what is inside before anything is added. Each pack has its own licence, shown on its page.</p>
   <p>This website and the library's tooling are free and unencumbered software, released into the public domain under the <a href="https://unlicense.org" rel="noopener">Unlicense</a>, like OpenTick itself.</p>
 </footer>
 

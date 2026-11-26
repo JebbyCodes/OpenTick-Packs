@@ -5,7 +5,7 @@ import { sandbox } from './helpers.mjs';
 const sb = sandbox(), run = (...a) => { const r = sb.node('validate.mjs', ...a); return { ...r, md: sb.exists('report/validate.md') ? sb.read('report/validate.md') : '', json: sb.exists('report/validate.json') ? sb.json('report/validate.json') : null }; };
 const edit = (id, fn) => { const p = sb.json(`packs/${id}.json`); fn(p); sb.write(`packs/${id}.json`, JSON.stringify(p, null, 2) + '\n'); };
 
-{ const r = run(); assert.equal(r.status, 0, r.out); assert.match(r.md, /passed/); assert.equal(r.json.packs.length, 4); assert.ok(r.json.packs.every(p => /^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(p.code))); }
+{ const r = run(); assert.equal(r.status, 0, r.out); assert.match(r.md, /passed/); assert.equal(r.json.packs.length, 5); assert.ok(r.json.packs.every(p => /^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(p.code))); }
 { const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.match(r.md, /No pack files changed/); assert.deepEqual(r.json.perfTargets, [], 'nothing changed, nothing to measure'); }
 // changing a published pack without raising its version (the versions are read from the pack, so bumping a bundled pack never breaks this test)
 const cur = sb.json('packs/study-planner.json').version, next = cur.replace(/(\d+)$/, n => +n + 1), esc = v => v.replace(/\./g, '\\.');
@@ -24,7 +24,7 @@ sb.reset();
 sb.reset();
 // the machinery changed, not a pack: everything is measured again; and a stranger may not change it
 sb.write('site/app.js', sb.read('site/app.js') + '\n// changed\n');
-{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.equal(r.json.perfTargets.length, 5, 'every pack is measured when the machinery changes'); }
+{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.equal(r.json.perfTargets.length, 6, 'every pack is measured when the machinery changes (the five of the library and the new one)'); }
 { const r = run('--base', 'HEAD', '--strict-scope'); assert.equal(r.status, 1); assert.match(r.md, /site\/app\.js: a pack pull request may only change files in packs\//); }
 sb.reset();
 // deleting a pack, and files that do not belong in packs/

@@ -1,0 +1,31 @@
+# The OpenTick pack usage service: one small Cloudflare Worker and one D1 database. See README.md in this folder for the steps and what it keeps.
+# Nothing here is deployed by this repository's workflows: the maintainer does it once (the Cloudflare free plan is enough).
+name = "opentick-usage"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+
+[vars]
+# the published list of packs: a count is accepted only for a pack that is in it
+INDEX_URL = "https://jebbycodes.github.io/OpenTick-Packs/index.json"
+# the most new counts one pack can receive in one hour (a flood cannot push a pack's number up faster; real people who are refused try again later)
+MAX_PER_PACK_HOUR = "200"
+# the `seen` rows older than this are deleted every night; the totals stay
+PRUNE_DAYS = "60"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "opentick-usage"
+# replace with the id that `npx wrangler d1 create opentick-usage` prints (deploying with this placeholder fails, on purpose)
+database_id = "REPLACE-WITH-THE-ID-FROM-wrangler-d1-create"
+
+# at most 10 counts a minute from one address (needs Wrangler 4.36 or later). It is approximate and per Cloudflare location, so the hourly cap above is the real limit.
+[[ratelimits]]
+name = "USE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[triggers]
+crons = ["17 3 * * *"]

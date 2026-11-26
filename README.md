@@ -17,7 +17,7 @@ The pack library for [OpenTick](https://github.com/JebbyCodes/OpenTick): ready-m
 
 Every pack has a **code**, like `HN6G-1CE5`. In OpenTick open *Settings → Sections & packs → Pack library*, type the code, look at what is in the pack, and add it. You can also **browse the whole library** from the same place, or download a pack's file from the website and use *Add a pack…* instead.
 
-OpenTick only contacts the library when you press one of those buttons, and sends nothing about you or your data. A pack is data only (sections, entries, colours): it cannot run code or read what you have.
+OpenTick only contacts the library when you press one of those buttons, and sends nothing about you or your data. A pack is data only (sections, entries, colours): it cannot run code. A pack can also *ask* to work with your Tasks, Notes or reminders (for example to add a reading task for a book); you see exactly what it asks for in plain words before you add it, **nothing is allowed unless you tick it**, a pack works without any of it, and you can take a permission back at any time.
 
 ## Sharing a pack
 
@@ -36,11 +36,13 @@ scripts/validate.mjs     check 1 (reads packs with OpenTick's own packParse; the
 scripts/perf.mjs         check 2 (Playwright + Chromium; the limits are in perf-budget.json)
 scripts/build-site.mjs   builds _site/: the website + index.json (every pack and its code) + packs/
 site/                    the website (plain HTML, CSS and JS, no build step)
+usage/                   the optional usage-count service (a Cloudflare Worker + D1; you deploy it once, see usage/README.md)
 .github/workflows/       validate.yml, performance.yml, pr-comment.yml, publish.yml
 ```
 
 - A pack's **code** is worked out from its `id` (`scripts/lib/codes.mjs`), so it never changes and nothing has to hand codes out.
 - `index.json` is **generated** when a pull request is merged (`publish.yml`) and served by GitHub Pages together with the website and the pack files. It is not in the repository. OpenTick reads `index.json` and `packs/<id>.json` from there and checks every file against the size and SHA-256 the index lists.
+- **Usage figures** ("Used 1,245 times", "Most used") are optional. They come from people who turned on *Pack usage counts* in OpenTick (off by default): a pack is counted once per device when it is first really used, never for a download, and only the pack's id and a random code are sent. The website shows no figures, never a zero, until the service in [`usage/`](usage/README.md) is deployed and its address is set as the `USAGE_URL` repository variable.
 - The checks use OpenTick's source (a checkout of the OpenTick repository, `main` by default) and its test harness, so the library accepts exactly what the app accepts. Set the repository variable `OPENTICK_REF` to pin a different branch or tag.
 
 ## Running it locally

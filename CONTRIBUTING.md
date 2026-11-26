@@ -23,6 +23,16 @@ You do not need to write code, and you do not need to know Git: the GitHub websi
 
 The full format is in OpenTick's [PACKS.md](https://github.com/JebbyCodes/OpenTick/blob/main/docs/PACKS.md). Entries in a pack are **examples** to show how the section is meant to be used: keep them few, and never put anyone's real details in them.
 
+**A pack that works with Tasks, Notes or reminders.** A section can declare [actions, related panels, reminders and permissions](https://github.com/JebbyCodes/OpenTick/blob/main/docs/PACKS.md#actions-related-entries-reminders-and-permissions-format-2) (`"format": 2`). The [Reading tracker](packs/reading-tracker.json) is a worked example. The person using the pack decides what it may do, so ask for as little as you can:
+
+- Ask only for what your actions, panels and reminders use. The check refuses a pack whose actions need a permission it does not list.
+- Make every permission optional (`"required": false`) and make the pack useful without any of them.
+- Narrow each one: list the `fields` it needs (task titles, not whole tasks), and use `"records": "pack-created"` when it only has to touch what it made itself.
+- Never ask for `view_record_details`, `list_records`, `update_specific_fields` or the delete permissions unless the pack truly cannot work without them, and say why in `reason`, in words the person will understand.
+- Nothing about your pack can be built into OpenTick: it is all in the file.
+
+The automatic checks confirm that OpenTick reads the file as written. They do **not** judge whether the permissions are sensible, so a person reads that part of every pull request.
+
 ## 2. Send it
 
 **With just the website:**

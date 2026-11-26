@@ -1,0 +1,559 @@
+{
+  "opentick": "pack",
+  "format": 2,
+  "id": "reading-tracker",
+  "name": "Reading tracker",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "description": "Books to read, reading now and finished, with your progress worked out for you, reading reminders, and optional links to your tasks and notes.",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "tags": [
+    "books",
+    "reading",
+    "tracking"
+  ],
+  "permissions": {
+    "sections": [
+      {
+        "id": "tasks",
+        "reason": "So a book can have its own reading tasks. It never gets your whole task list.",
+        "capabilities": [
+          {
+            "id": "search_records",
+            "scope": {
+              "fields": [
+                "title"
+              ]
+            },
+            "required": false,
+            "reason": "Look up a task you already have by its title, to link it to a book."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "status",
+                "due-date"
+              ]
+            },
+            "required": false,
+            "reason": "Show the title, status and due date of the tasks linked to a book."
+          },
+          {
+            "id": "view_relationships",
+            "scope": {},
+            "required": false,
+            "reason": "Know which tasks are linked to which book."
+          },
+          {
+            "id": "link_records",
+            "scope": {},
+            "required": false,
+            "reason": "Link a task to a book."
+          },
+          {
+            "id": "create_record",
+            "scope": {},
+            "required": false,
+            "reason": "Add a reading task for a book when you press the button."
+          },
+          {
+            "id": "complete_record",
+            "scope": {
+              "records": "pack-created"
+            },
+            "required": false,
+            "reason": "Tick off only the tasks this pack added, when you finish the book."
+          }
+        ]
+      },
+      {
+        "id": "notes",
+        "reason": "So a book can have its own reading note. It never gets your other notes.",
+        "capabilities": [
+          {
+            "id": "create_record",
+            "scope": {},
+            "required": false,
+            "reason": "Start a note for a book when you press the button."
+          },
+          {
+            "id": "link_records",
+            "scope": {},
+            "required": false,
+            "reason": "Link that note to the book."
+          },
+          {
+            "id": "view_relationships",
+            "scope": {},
+            "required": false,
+            "reason": "Know which notes are linked to which book."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "updated"
+              ]
+            },
+            "required": false,
+            "reason": "Show the title and the date of the notes linked to a book."
+          }
+        ]
+      },
+      {
+        "id": "reminders",
+        "reason": "So its reminders can show a notification for a book.",
+        "capabilities": [
+          {
+            "id": "create_reminder",
+            "scope": {},
+            "required": false,
+            "reason": "Remind you to finish a book by your date, and to read a little each day if you ask for that."
+          }
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "name": "Books",
+      "icon": "book-open",
+      "color": "#8e5cf7",
+      "title": "Title",
+      "view": "cards",
+      "checkable": false,
+      "sort": {
+        "f": "created",
+        "dir": "desc"
+      },
+      "group": "status",
+      "groups": [
+        {
+          "key": "book",
+          "name": "Book info"
+        },
+        {
+          "key": "progress",
+          "name": "Reading progress",
+          "description": "Pages and percentage are worked out as you type."
+        },
+        {
+          "key": "dates",
+          "name": "Dates"
+        },
+        {
+          "key": "personal",
+          "name": "Personal"
+        }
+      ],
+      "templates": [
+        {
+          "key": "paperback",
+          "name": "Paperback",
+          "title": "New book",
+          "values": {
+            "format": "Paperback",
+            "status": "Want to read"
+          }
+        },
+        {
+          "key": "ebook",
+          "name": "Ebook",
+          "title": "New ebook",
+          "values": {
+            "format": "Ebook",
+            "status": "Want to read"
+          }
+        },
+        {
+          "key": "audiobook",
+          "name": "Audiobook",
+          "title": "New audiobook",
+          "values": {
+            "format": "Audiobook",
+            "status": "Want to read"
+          }
+        },
+        {
+          "key": "now",
+          "name": "Reading it now",
+          "title": "New book",
+          "values": {
+            "status": "Reading"
+          }
+        }
+      ],
+      "fields": [
+        {
+          "key": "author",
+          "name": "Author",
+          "type": "text",
+          "group": "book",
+          "maxLength": 120
+        },
+        {
+          "key": "isbn",
+          "name": "ISBN",
+          "type": "text",
+          "group": "book",
+          "placeholder": "10 or 13 digits",
+          "maxLength": 17
+        },
+        {
+          "key": "series",
+          "name": "Series",
+          "type": "text",
+          "group": "book",
+          "maxLength": 120,
+          "placeholder": "e.g. The Lord of the Rings, book 2"
+        },
+        {
+          "key": "genre",
+          "name": "Genre",
+          "type": "multiselect",
+          "group": "book",
+          "max": 3,
+          "opts": [
+            "Fiction",
+            "Non-fiction",
+            "Fantasy",
+            "Science fiction",
+            "Mystery",
+            "Romance",
+            "Historical",
+            "Biography",
+            "Science",
+            "Self-help",
+            "Poetry",
+            "Children's",
+            "Other"
+          ]
+        },
+        {
+          "key": "format",
+          "name": "Format",
+          "type": "select",
+          "group": "book",
+          "default": "Paperback",
+          "opts": [
+            "Paperback",
+            "Hardback",
+            "Ebook",
+            "Audiobook"
+          ]
+        },
+        {
+          "key": "status",
+          "name": "Reading status",
+          "type": "select",
+          "group": "progress",
+          "default": "Want to read",
+          "opts": [
+            "Want to read",
+            "Reading",
+            "Paused",
+            "Finished",
+            "Abandoned"
+          ]
+        },
+        {
+          "key": "total-pages",
+          "name": "Total pages",
+          "type": "number",
+          "group": "progress",
+          "min": 1,
+          "max": 20000,
+          "integer": true,
+          "placeholder": "e.g. 320",
+          "format": {
+            "unit": "pages",
+            "thousands": true
+          }
+        },
+        {
+          "key": "pages-read",
+          "name": "Pages read",
+          "type": "number",
+          "group": "progress",
+          "min": 0,
+          "max": 20000,
+          "integer": true,
+          "default": 0,
+          "format": {
+            "unit": "pages",
+            "thousands": true
+          },
+          "visibleWhen": {
+            "field": "status",
+            "in": [
+              "Reading",
+              "Paused",
+              "Finished",
+              "Abandoned"
+            ]
+          }
+        },
+        {
+          "key": "percentage-done",
+          "name": "Percentage done",
+          "type": "calculated",
+          "group": "progress",
+          "formula": "min(100, round(100 * [pages-read] / [total-pages], 1))",
+          "format": {
+            "style": "percent",
+            "decimals": 1,
+            "progress": true
+          },
+          "visibleWhen": {
+            "field": "status",
+            "in": [
+              "Reading",
+              "Paused",
+              "Finished",
+              "Abandoned"
+            ]
+          }
+        },
+        {
+          "key": "reading-notes",
+          "name": "Reading notes",
+          "type": "note",
+          "group": "progress",
+          "placeholder": "Where you stopped, what you want to remember",
+          "visibleWhen": {
+            "field": "status",
+            "in": [
+              "Reading",
+              "Paused",
+              "Finished",
+              "Abandoned"
+            ]
+          }
+        },
+        {
+          "key": "started",
+          "name": "Date started",
+          "type": "date",
+          "group": "dates",
+          "max": "today",
+          "visibleWhen": {
+            "field": "status",
+            "in": [
+              "Reading",
+              "Paused",
+              "Finished",
+              "Abandoned"
+            ]
+          }
+        },
+        {
+          "key": "finish-by",
+          "name": "Finish by",
+          "type": "date",
+          "group": "dates",
+          "description": "The reminders count back from this day.",
+          "visibleWhen": {
+            "field": "status",
+            "in": [
+              "Want to read",
+              "Reading",
+              "Paused"
+            ]
+          }
+        },
+        {
+          "key": "finished",
+          "name": "Date finished",
+          "type": "date",
+          "group": "dates",
+          "max": "today",
+          "visibleWhen": {
+            "field": "status",
+            "equals": "Finished"
+          }
+        },
+        {
+          "key": "rating",
+          "name": "Rating",
+          "type": "rating",
+          "group": "personal",
+          "visibleWhen": {
+            "field": "status",
+            "in": [
+              "Finished",
+              "Abandoned"
+            ]
+          }
+        },
+        {
+          "key": "link",
+          "name": "Book link",
+          "type": "url",
+          "group": "personal",
+          "placeholder": "Web address",
+          "maxLength": 300
+        }
+      ],
+      "reminders": [
+        {
+          "id": "finish-by",
+          "name": "Finish by",
+          "kind": "date",
+          "field": "finish-by",
+          "before": [
+            1440,
+            0
+          ],
+          "time": "09:00",
+          "title": "Finish {title}",
+          "body": "Your finish-by date: {finish-by}. You are on page {pages-read} of {total-pages}.",
+          "skipWhen": {
+            "field": "status",
+            "equals": "Paused"
+          }
+        },
+        {
+          "id": "read-a-little",
+          "name": "Read a little each day",
+          "kind": "repeat",
+          "every": {
+            "n": 1,
+            "unit": "day"
+          },
+          "time": "20:00",
+          "from": "started",
+          "until": "finished",
+          "title": "Read a little of {title}",
+          "body": "You are on page {pages-read}.",
+          "on": false,
+          "skipWhen": {
+            "field": "status",
+            "equals": "Paused"
+          }
+        },
+        {
+          "id": "weekly-check-in",
+          "name": "Weekly reading check-in",
+          "kind": "repeat",
+          "scope": "section",
+          "every": {
+            "n": 1,
+            "unit": "week"
+          },
+          "days": [
+            0
+          ],
+          "time": "18:00",
+          "title": "Reading check-in",
+          "body": "What are you reading this week?",
+          "on": false
+        }
+      ],
+      "actions": [
+        {
+          "id": "reading-task",
+          "name": "Add a reading task",
+          "icon": "checklist",
+          "op": "create_task",
+          "link": true,
+          "map": {
+            "title": "Read {title}",
+            "due": "{finish-by}",
+            "notes": "{author}",
+            "tags": "reading"
+          }
+        },
+        {
+          "id": "link-task",
+          "name": "Link a task I have",
+          "icon": "link",
+          "op": "link_task"
+        },
+        {
+          "id": "finish-tasks",
+          "name": "Mark its reading tasks done",
+          "icon": "check-circle",
+          "op": "complete_linked"
+        },
+        {
+          "id": "reading-note",
+          "name": "Start a reading note",
+          "icon": "sticky",
+          "op": "create_note",
+          "link": true,
+          "map": {
+            "title": "Notes on {title}",
+            "body": "{author}",
+            "tags": "reading"
+          }
+        }
+      ],
+      "related": [
+        {
+          "target": "tasks",
+          "fields": [
+            "title",
+            "status",
+            "due-date"
+          ],
+          "title": "Reading tasks"
+        },
+        {
+          "target": "notes",
+          "fields": [
+            "title",
+            "updated"
+          ],
+          "title": "Reading notes"
+        }
+      ],
+      "entries": [
+        {
+          "title": "Frankenstein",
+          "vals": {
+            "author": "Mary Shelley",
+            "genre": [
+              "Fiction",
+              "Science fiction"
+            ],
+            "format": "Paperback",
+            "status": "Reading",
+            "total-pages": 280,
+            "pages-read": 120
+          },
+          "notes": "A public-domain classic."
+        },
+        {
+          "title": "Pride and Prejudice",
+          "vals": {
+            "author": "Jane Austen",
+            "genre": [
+              "Fiction",
+              "Romance"
+            ],
+            "format": "Ebook",
+            "status": "Finished",
+            "total-pages": 432,
+            "pages-read": 432,
+            "rating": 5
+          }
+        },
+        {
+          "title": "Dracula",
+          "vals": {
+            "author": "Bram Stoker",
+            "genre": [
+              "Fiction"
+            ],
+            "format": "Audiobook",
+            "status": "Want to read"
+          }
+        }
+      ]
+    }
+  ]
+}
