@@ -1,0 +1,108 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "high-contrast",
+  "name": "High contrast",
+  "description": "Two themes made for reading in any light and for keyboard use: text and background at 7:1 or better, strong borders, a thick focus outline and underlined links (each can be adjusted in the theme’s options).",
+  "tags": [
+    "theme",
+    "accessibility"
+  ],
+  "themes": [
+    {
+      "name": "High contrast light",
+      "base": "light",
+      "vars": {
+        "--bg": "#ffffff",
+        "--side": "#f0f0f0",
+        "--card": "#ffffff",
+        "--text": "#000000",
+        "--muted": "#3b3b3b",
+        "--line": "#595959",
+        "--hover": "#e4e4e4",
+        "--sel": "#cfe0ff",
+        "--acc": "#0b3dad",
+        "--on-acc": "#ffffff",
+        "--red": "#8a0019",
+        "--p1": "#0a3d91",
+        "--p2": "#6b3f00",
+        "--p3": "#8a0019"
+      },
+      "options": [
+        {
+          "id": "focus",
+          "label": "Focus outline thickness (px)",
+          "type": "range",
+          "min": 2,
+          "max": 6,
+          "step": 1,
+          "def": 3
+        },
+        {
+          "id": "lines",
+          "label": "Strong borders on tasks, cards and boxes",
+          "type": "toggle",
+          "def": true
+        },
+        {
+          "id": "links",
+          "label": "Underline links",
+          "type": "toggle",
+          "def": true
+        }
+      ],
+      "css": "/* keyboard focus is always unmistakable; the number comes from the option above */\n:root :focus-visible{outline:calc(var(--opt-focus) * 1px) solid var(--acc);outline-offset:2px}\na{text-decoration-line:underline;text-decoration-thickness:calc(var(--opt-links) * 2px);text-underline-offset:3px}\n.task{border-bottom-width:calc(1px + var(--opt-lines) * 1px)}\n.card,.mbox,input,select,textarea{border:calc(1px + var(--opt-lines) * 1px) solid var(--line)}\nhtml[data-opt-lines=\"on\"] .nav:hover{outline:2px solid var(--line);outline-offset:-2px}"
+    },
+    {
+      "name": "High contrast dark",
+      "base": "dark",
+      "vars": {
+        "--bg": "#000000",
+        "--side": "#0a0a0a",
+        "--card": "#0f0f0f",
+        "--text": "#ffffff",
+        "--muted": "#d0d0d0",
+        "--line": "#8f8f8f",
+        "--hover": "#1f1f1f",
+        "--sel": "#1b3770",
+        "--acc": "#ffd60a",
+        "--on-acc": "#000000",
+        "--red": "#ff9a92",
+        "--p1": "#7fc0ff",
+        "--p2": "#ffd60a",
+        "--p3": "#ff9a92"
+      },
+      "options": [
+        {
+          "id": "focus",
+          "label": "Focus outline thickness (px)",
+          "type": "range",
+          "min": 2,
+          "max": 6,
+          "step": 1,
+          "def": 3
+        },
+        {
+          "id": "lines",
+          "label": "Strong borders on tasks, cards and boxes",
+          "type": "toggle",
+          "def": true
+        },
+        {
+          "id": "links",
+          "label": "Underline links",
+          "type": "toggle",
+          "def": true
+        }
+      ],
+      "css": "/* keyboard focus is always unmistakable; the number comes from the option above */\n:root :focus-visible{outline:calc(var(--opt-focus) * 1px) solid var(--acc);outline-offset:2px}\na{text-decoration-line:underline;text-decoration-thickness:calc(var(--opt-links) * 2px);text-underline-offset:3px}\n.task{border-bottom-width:calc(1px + var(--opt-lines) * 1px)}\n.card,.mbox,input,select,textarea{border:calc(1px + var(--opt-lines) * 1px) solid var(--line)}\nhtml[data-opt-lines=\"on\"] .nav:hover{outline:2px solid var(--line);outline-offset:-2px}"
+    }
+  ]
+}

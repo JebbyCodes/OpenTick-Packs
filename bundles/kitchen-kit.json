@@ -1,0 +1,16 @@
+{
+  "opentick": "bundle",
+  "format": 1,
+  "id": "kitchen-kit",
+  "name": "Kitchen kit",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A recipe collection with its own warm look, a set of food icons for your tasks and sections, and a light theme to match.",
+  "tags": ["food", "recipes", "icons"],
+  "packs": [
+    { "id": "recipe-box", "note": "The recipe section, with four starter recipes" },
+    { "id": "food-icons", "note": "Food and kitchen icons for tasks and sections" },
+    { "id": "studio-themes", "note": "Peach fizz and Linen are the warm light themes", "optional": true }
+  ]
+}

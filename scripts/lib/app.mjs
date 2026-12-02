@@ -12,8 +12,9 @@ export function openTickDir() {
   return dir;
 }
 export const openTickVersion = dir => { try { return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version; } catch (e) { return '?'; } };
-// -> { dir, version, makeApp, parse } ; parse(text) is the app's packParse (it throws when the app refuses the file)
+// -> { dir, version, makeApp, parse, formatNeeded, bundle } ; parse(text) is the app's packParse (it throws when the app refuses the file), formatNeeded(pack) the lowest pack format that holds
+// everything the pack uses, bundle(raw) the app's reading of a bundle file ({ bundle, warnings }, or it throws)
 export async function loadApp() {
   const dir = openTickDir(), mod = await import(pathToFileURL(join(dir, 'test', 'harness.mjs')).href), app = mod.makeApp();
-  return { dir, version: openTickVersion(dir), makeApp: mod.makeApp, parse: app.packParse, install: (pack, a = mod.makeApp()) => ({ app: a, result: a.packInstall(pack) }) };
+  return { dir, version: openTickVersion(dir), makeApp: mod.makeApp, parse: app.packParse, formatNeeded: pack => app.packFormatNeeded(JSON.parse(JSON.stringify(pack))), bundle: raw => { if (typeof app.bundleClean !== 'function') throw new Error('this OpenTick does not know bundles yet (they came with 0.10.0)'); return JSON.parse(JSON.stringify(app.bundleClean(raw))); }, install: (pack, a = mod.makeApp()) => ({ app: a, result: a.packInstall(pack) }) };
 }

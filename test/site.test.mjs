@@ -11,7 +11,7 @@ import { serveDir } from '../scripts/serve.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 await loadApp(); // (says clearly if OpenTick's source is missing)
 
-const out = mkdtempSync(join(tmpdir(), 'packs-site-')), { index } = await build(out, ''), server = await serveDir(out), base = `http://127.0.0.1:${server.address().port}/`;
+const out = mkdtempSync(join(tmpdir(), 'packs-site-')), { index } = await build(out, ''), NB = (index.bundles || []).length, ALL = index.packs.length + NB, server = await serveDir(out), base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ args: typeof process.getuid === 'function' && process.getuid() === 0 ? ['--no-sandbox'] : [] });
 const errs = [];
 async function page(w = 1200, h = 800, url = base) { const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); await p.goto(url); return { ctx, p }; }
@@ -19,8 +19,8 @@ const fits = async p => assert.ok(await p.evaluate(() => document.documentElemen
 
 { // the library as it is
   const { ctx, p } = await page();
-  await p.waitForSelector('.card'); assert.equal(await p.locator('.card').count(), index.packs.length);
-  assert.match(await p.innerText('#status'), new RegExp(`${index.packs.length} packs?`));
+  await p.waitForSelector('.card'); assert.equal(await p.locator('.card').count(), ALL, 'every pack and every bundle');
+  assert.match(await p.innerText('#status'), new RegExp(`${index.packs.length} packs? · ${NB} bundles?`));
   const first = index.packs.find(r => r.id === 'study-planner');
   await p.fill('#q', 'garden'); assert.equal(await p.locator('.card').count(), 1); assert.match(await p.innerText('.card'), /Garden journal/);
   await p.fill('#q', first.code.toLowerCase().replace('-', '')); assert.equal(await p.locator('.card').count(), 1, 'a code, in any case and without the dash, finds its pack');
@@ -84,7 +84,7 @@ const withUsage = async (counts, { status = 200, w = 1200, h = 800, raw, abort, 
   assert.match(await p.getAttribute('.used', 'title'), /Downloads and adding a pack are not counted/);
   // Most used: those with a count first, most first; the rest after them, by newest then name
   assert.equal(await p.locator('#sort option[value=used]').innerText(), 'Most used'); await p.selectOption('#sort', 'used');
-  const names = (await p.locator('.card h2').allInnerTexts()).map(n => n.replace(/v\d.*$/, '').trim()); assert.deepEqual(names.slice(0, 3), ['Study planner', 'Home maintenance', 'Garden journal'], names.join(', ')); assert.equal(names.length, ix.packs.length);
+  const names = (await p.locator('.card h2').allInnerTexts()).map(n => n.replace(/v\d.*$/, '').trim()); assert.deepEqual(names.slice(0, 3), ['Study planner', 'Home maintenance', 'Garden journal'], names.join(', ')); assert.equal(names.length, ix.packs.length + NB);
   assert.equal(names[3], 'Calm themes', 'a pack with no count comes after every pack that has one');
   await p.selectOption('#sort', 'name'); const byName = (await p.locator('.card h2').allInnerTexts()).map(n => n.replace(/v\d.*$/, '').trim()); assert.deepEqual(byName, [...byName].sort((a, b) => a.localeCompare(b)), 'the other sorts still work');
   // a pack's window
@@ -106,14 +106,15 @@ for (const [why, opts] of [['the service answers 503', { status: 503 }], ['it ca
   ['a format from the future', { raw: JSON.stringify({ opentick: 'pack-usage', format: 2, counts: { 'study-planner': 5 } }) }], ['counts that are a list', { raw: JSON.stringify({ opentick: 'pack-usage', format: 1, counts: [5, 6] }) }], ['null', { raw: 'null' }]]) {
   const { ctx, p, ix, srv } = await withUsage({}, opts); await p.waitForSelector('#usage-status:not([hidden])'); await p.waitForTimeout(100);
   assert.match(await p.innerText('#usage-status'), /unavailable right now/, why); assert.equal(await p.locator('.used').count(), 0, why + ': no number on any card'); assert.equal(await p.locator('#sort option[value=used]').count(), 0, why + ': no Most used');
-  assert.ok(!/Used \d/.test(await p.innerText('main')), why + ': no figure, and certainly no zero'); assert.equal(await p.locator('.card').count(), ix.packs.length, 'the library itself is unaffected');
+  assert.ok(!/Used \d/.test(await p.innerText('main')), why + ': no figure, and certainly no zero'); assert.equal(await p.locator('.card').count(), ix.packs.length + NB, 'the library itself is unaffected');
   await p.click('.card >> nth=0'); await p.waitForSelector('#dlg .used-line'); assert.match(await p.innerText('#dlg .used-line'), /unavailable right now/, why); assert.ok(!/No usage reported/.test(await p.innerText('#dlg')), 'it does not claim "no usage" when it simply does not know');
   await ctx.close(); srv.close();
 }
 { // equal counts: the newer pack first, then by name; packs with no count after, by name (the index's dates are set by the test, as the sandbox has no git history)
   const { ctx, p, srv } = await withUsage({ 'study-planner': 3, 'garden-journal': 3 }, { patch: ix => { for (const r of ix.packs) r.updated = r.id === 'study-planner' ? '2026-06-01' : r.id === 'garden-journal' ? '2026-01-01' : r.id === 'home-maintenance' ? '2026-09-09' : '2026-03-03'; } });
   await p.waitForSelector('.used'); await p.selectOption('#sort', 'used'); const nm = (await p.locator('.card h2').allInnerTexts()).map(n => n.replace(/v\d.*$/, '').trim());
-  assert.deepEqual(nm, ['Study planner', 'Garden journal', 'Home maintenance', 'Calm themes', 'Reading tracker'], 'same count: newest first; no count: after them, newest first, and by name when the dates are equal'); await ctx.close(); srv.close();
+  const rest = ix => ix.packs.filter(r => !['study-planner', 'garden-journal', 'home-maintenance'].includes(r.id)).map(r => r.name).sort((x, y) => x.localeCompare(y)), bn = (await build(mkdtempSync(join(tmpdir(), 'packs-x-')), '')).index;
+  assert.deepEqual(nm, ['Study planner', 'Garden journal', 'Home maintenance', ...rest(bn), ...bn.bundles.map(b => b.name).sort((x, y) => x.localeCompare(y))], 'same count: newest first; no count: after them, newest first, and by name when the dates are equal (a bundle has no date or count)'); await ctx.close(); srv.close();
 }
 { // an address that is not https is not believed, however it got into the index: nothing is requested and nothing is shown
   const { ctx, p, srv, seen } = await withUsage({ 'study-planner': 5 }, { patch: ix => { ix.usage = 'http://usage.example.test'; } }); await p.waitForTimeout(400);
@@ -131,9 +132,66 @@ for (const [why, opts] of [['the service answers 503', { status: 503 }], ['it ca
   await p.click('.card >> nth=0'); await p.waitForSelector('#dlg[open] .used-line'); await p.waitForTimeout(300); await fits(p); const box = await p.locator('#dlg').boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= 361, 'the window fits'); await ctx.close(); srv.close();
 }
 { // the footer no longer says packs can never read anything
-  const { ctx, p } = await page(); await p.waitForSelector('.card'); const foot = await p.innerText('footer'); assert.ok(!/cannot read anything/.test(foot), 'a pack that asks for a permission is not "unable to read anything"'); assert.match(foot, /data only/); assert.match(foot, /asks for a permission/); assert.match(foot, /you choose what to allow/); await ctx.close();
+  const { ctx, p } = await page(); await p.waitForSelector('.card'); const foot = await p.innerText('footer'); assert.ok(!/cannot read anything/.test(foot), 'a pack that asks for a permission is not "unable to read anything"'); assert.match(foot, /data only/); assert.match(foot, /unless it asks for a permission/); assert.match(foot, /shows before the pack is added/); await ctx.close();
 }
 
+
+/* ---------- 1.2: the new kinds, bundles, icon previews, the version, the background ---------- */
+const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version, byId = id => index.packs.find(r => r.id === id), bundleRow = id => index.bundles.find(r => r.id === id);
+{ // filters for the kinds that exist
+  const { ctx, p } = await page(); await p.waitForSelector('.card'); const kinds = await p.locator('#kinds .chip').allInnerTexts(); for (const k of ['All', 'Sections', 'Themes', 'Icons', 'Task fields', 'Buttons', 'Bundles']) assert.ok(kinds.includes(k), 'a filter for ' + k + ': ' + kinds);
+  for (const [label, n] of [['Icons', index.packs.filter(r => r.icons).length], ['Task fields', index.packs.filter(r => r.extras).length], ['Buttons', index.packs.filter(r => r.buttons).length], ['Bundles', NB]]) { await p.click(`#kinds button:has-text("${label}")`); assert.equal(await p.locator('.card').count(), n, label); assert.ok(n >= 1, label + ' has something to show'); }
+  await p.click('#kinds button:has-text("Bundles")'); assert.deepEqual(await p.locator('.kindtag').allTextContents(), Array(NB).fill('Bundle')); assert.match(await p.innerText('#status'), new RegExp(`${NB} bundles?`));
+  await p.click('#kinds button:has-text("All")'); await p.fill('#q', 'soft-icons'); assert.ok(await p.locator('.card').count() >= 2, 'a bundle is found by the id of a pack in it'); await p.fill('#q', ''); await ctx.close();
+}
+{ // a bundle: its own code, its packs, each one opens
+  const b = bundleRow('focus-kit'), { ctx, p } = await page(1200, 800, base + '#' + b.code.toLowerCase()); await p.waitForSelector('#dlg[open] .code strong'); assert.equal(await p.innerText('#dlg .code strong'), b.code);
+  await p.waitForSelector('#dlg .parts li'); assert.equal(await p.locator('#dlg .parts li').count(), b.packs.length); const text = await p.innerText('#dlg'); for (const id of b.packs) assert.ok(text.includes(byId(id).name), id + ' is named'); assert.match(text, /optional/i, 'an optional pack says so'); assert.match(text, /tick or untick/);
+  assert.match(await p.getAttribute('#dlg a:has-text("Open in OpenTick")', 'href'), new RegExp(`\\?pack=${b.code}$`)); assert.equal(await p.getAttribute('#dlg a[download]', 'href'), b.file); assert.equal(await p.locator('#dlg .used-line').count(), 0, 'nothing is counted for a bundle');
+  await p.click('#dlg .parts li:first-child button'); await p.waitForFunction(code => document.querySelector('#dlg .code strong').textContent === code, byId(b.packs[0]).code); assert.ok(p.url().endsWith('#' + byId(b.packs[0]).code), 'a pack of the bundle opens, with a link of its own'); await ctx.close();
+}
+{ // an icon pack is drawn, from shapes only; the buttons and the extra fields are listed
+  const sp = byId('soft-icons'), { ctx, p } = await page(1200, 800, base + '#' + sp.code); await p.waitForSelector('#dlg .icon-set svg'); const src = JSON.parse(readFileSync(join(ROOT, sp.file), 'utf8')), n = Math.min(48, Object.keys(src.icons[0].add || {}).length) + Math.min(48, Object.keys(src.icons[0].replace || {}).length);
+  assert.equal(await p.locator('#dlg .icon-set svg').count(), n, 'every icon of the set (up to 48 of each kind) is drawn'); assert.equal(await p.locator('#dlg svg script, #dlg svg foreignObject, #dlg svg image, #dlg svg style, #dlg svg [onload], #dlg svg [href]').count(), 0, 'only shapes');
+  assert.ok(await p.evaluate(() => [...document.querySelectorAll('#dlg .icon-set svg')].every(s => s.getBoundingClientRect().width > 8)), 'and they have a size'); await p.keyboard.press('Escape');
+  const qc = byId('quick-capture'); await p.goto(base + '#' + qc.code); await p.reload(); await p.waitForSelector('#dlg .parts li'); assert.equal(await p.locator('#dlg .parts li').count(), 5, 'the five buttons'); assert.match(await p.innerText('#dlg'), /Adds a task/); assert.match(await p.innerText('#dlg'), /Ideas/);
+  const pf = byId('planning-fields'); await p.goto(base + '#' + pf.code); await p.reload(); await p.waitForSelector('#dlg .sec'); assert.match(await p.innerText('#dlg'), /extra fields on tasks/); assert.match(await p.innerText('#dlg'), /extra fields on notes/); await ctx.close();
+}
+{ // a hostile icon pack draws nothing it should not
+  const evil = mkdtempSync(join(tmpdir(), 'packs-evil2-')); cpSync(out, evil, { recursive: true });
+  const row = { code: 'ABCD-EFGH', id: 'evil-icons', file: 'packs/evil-icons.json', name: 'Evil icons', version: '1.0.0', author: 'x', description: 'x', license: 'Unlicense', icons: 1, tags: [] }; const ix = JSON.parse(readFileSync(join(evil, 'index.json'), 'utf8')); ix.packs.push(row); writeFileSync(join(evil, 'index.json'), JSON.stringify(ix));
+  writeFileSync(join(evil, 'packs', 'evil-icons.json'), JSON.stringify({ opentick: 'pack', format: 3, id: 'evil-icons', name: 'Evil icons', icons: [{ name: 'Evil', add: {
+    a: '<svg viewBox="0 0 24 24"><script>window.__pwn=1</script><circle cx="12" cy="12" r="5" onclick="window.__pwn=2"/></svg>', b: '<svg viewBox="0 0 24 24"><image href="https://evil.example/x.png"/><rect x="1" y="1" width="9" height="9"/></svg>',
+    c: '<svg onload="window.__pwn=3" viewBox="0 0 24 24"><path d="M0 0L5 5"/></svg>', d: 'M0 0L9 9 javascript:alert(1)', e: '<svg viewBox="0 0 24 24"><a href="javascript:window.__pwn=4"><path d="M1 1L9 9"/></a><style>*{display:none}</style></svg>', f: 'M2 2L20 20' } }] }));
+  const es = await serveDir(evil), { ctx, p } = await page(1200, 800, `http://127.0.0.1:${es.address().port}/#ABCD-EFGH`); await p.waitForSelector('#dlg .icon-set svg'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => window.__pwn), undefined, 'nothing ran'); assert.equal(await p.locator('#dlg svg script, #dlg svg image, #dlg svg style, #dlg svg a, #dlg svg [onclick], #dlg svg [onload], #dlg svg [href]').count(), 0, 'no script, image, link, style or handler survives');
+  const n = await p.locator('#dlg .icon-set svg').count(); assert.ok(n >= 2 && n <= 5, 'only the drawings that were plain shapes are shown (' + n + ')'); await ctx.close(); es.close();
+}
+{ // the version, the background, and the pages: the same on the front page and on every other page
+  const { ctx, p } = await page(); await p.waitForSelector('.card'); assert.equal((await p.innerText('.ver')).trim(), 'v' + VERSION, 'the version is in the header'); assert.match(await p.innerText('footer'), new RegExp(`OpenTick Packs v${VERSION.replace(/\./g, '\\.')}`), 'and in the footer');
+  await p.waitForSelector('#bgfx'); assert.equal(await p.locator('#bgfx i').count(), 5, 'the animated background is there'); assert.equal(await p.locator('html.bgfx').count(), 1);
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#bgfx i')).animationName !== 'none'), true, 'and it moves');
+  await p.click('[data-bgtoggle]'); assert.equal(await p.locator('#bgfx').count(), 0, 'one press turns it off'); assert.equal(await p.getAttribute('[data-bgtoggle]', 'aria-pressed'), 'false'); await p.reload(); await p.waitForSelector('.card'); assert.equal(await p.locator('#bgfx').count(), 0, 'and it stays off on this device');
+  await p.click('[data-bgtoggle]'); assert.equal(await p.locator('#bgfx').count(), 1); await ctx.close();
+  const still = await browser.newContext({ viewport: { width: 1000, height: 700 }, reducedMotion: 'reduce' }), sp = await still.newPage(); await sp.goto(base); await sp.waitForSelector('#bgfx'); assert.equal(await sp.locator('html.bgfx-still').count(), 1, 'a device that asks for reduced motion gets a still background'); assert.equal(await sp.evaluate(() => getComputedStyle(document.querySelector('#bgfx i')).animationName), 'none'); await still.close();
+}
+{ // the accessibility page's promises: a visible focus on everything you can reach with Tab, and focus coming back after the window closes
+  const { ctx, p } = await page(1100, 800); await p.waitForSelector('.card'); const seen = [], bad = [];
+  for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); const r = await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return null; const c = getComputedStyle(e), vis = (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0) || (c.boxShadow && c.boxShadow !== 'none'); return { tag: e.tagName + (e.className ? '.' + String(e.className).split(' ')[0] : ''), vis, text: (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24) }; }); if (!r) continue; seen.push(r.tag); if (!r.vis) bad.push(r.tag + ' “' + r.text + '”'); }
+  assert.ok(seen.length >= 15, 'Tab reaches the controls (' + seen.length + ')'); assert.deepEqual(bad, [], 'every control shows where the keyboard is: ' + bad.join(', '));
+  await p.evaluate(() => document.querySelector('.card').focus()); await p.keyboard.press('Enter'); await p.waitForSelector('#dlg[open]'); assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.closest('#dlg') !== null), true, 'focus moves into the window'); await p.keyboard.press('Escape');
+  assert.equal(await p.evaluate(() => document.activeElement === document.querySelector('.card')), true, 'and comes back to the card it was opened from'); await ctx.close();
+}
+for (const f of ['privacy', 'terms', 'accessibility', 'licences', 'report', 'security', 'changelog', 'contributing', 'docs/index', 'docs/pack-format', 'docs/icons', 'docs/bundles', '404']) {
+  const { ctx, p } = await page(1000, 800, base + f + '.html'); await p.waitForSelector('h1'); assert.ok((await p.innerText('h1')).trim().length > 2, f + ' has a title'); assert.ok(await p.locator('.ver').count() === 1 && await p.locator('footer .foot-links a').count() >= 6, f + ' has the same header and footer'); await fits(p); await ctx.close();
+}
+{ // every link on every page goes somewhere: inside the site it must exist; the rest must be https and not a javascript: link
+  const { ctx, p } = await page(1000, 800, base + 'docs/index.html'); const seen = new Set(), todo = ['index.html', 'docs/index.html'], bad = [];
+  while (todo.length && seen.size < 80) { const f = todo.shift(); if (seen.has(f)) continue; seen.add(f); const r = await fetch(base + f); if (!r.ok) { bad.push(f + ' → ' + r.status); continue; } if (!/html/.test(r.headers.get('content-type') || '')) continue; await p.goto(base + f); await p.waitForSelector('main');
+    for (const a of await p.locator('a[href]').evaluateAll(as => as.map(x => x.getAttribute('href')))) { if (/^(https:\/\/|mailto:)/.test(a)) continue; if (/^(javascript|data|http:)/i.test(a)) { bad.push(f + ': ' + a); continue; } if (a.startsWith('#')) { if (a.length > 1 && !(await p.locator('[id="' + decodeURIComponent(a.slice(1)) + '"]').count())) bad.push(f + ' → missing anchor ' + a); continue; }
+      const t = new URL(a, base + f), path = t.pathname.replace(/^\//, '') || 'index.html'; if (path.endsWith('/')) { todo.push(path + 'index.html'); continue; } if (/\.html$|\.json$|\.png$/.test(path)) todo.push(path); } }
+  assert.deepEqual(bad, [], 'broken links: ' + bad.join(' | ')); assert.ok(seen.size >= 15, 'the crawl reached the pages (' + seen.size + ')'); await ctx.close();
+}
 await browser.close(); server.close();
 const bad = errs.filter(e => !/Failed to load resource|favicon/i.test(e)); assert.deepEqual(bad, [], 'no errors on the page');
-console.log('site tests passed (list, search, filters, a pack, #CODE links, phone, hostile library, usage figures: numbers, Most used, service down or sending junk, never a made-up zero)');
+console.log('site tests passed (list, search, filters, bundles, icon previews, version, background, pages and links, phone, hostile library and icons, usage figures: numbers, Most used, service down or sending junk, never a made-up zero)');

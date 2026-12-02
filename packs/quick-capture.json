@@ -1,0 +1,150 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "quick-capture",
+  "name": "Quick capture",
+  "description": "Five round buttons for getting things out of your head: an idea (into its own small Ideas section), a task for today, a note, the focus timer, and a shortcut to your ideas. Drag the free one anywhere; the others stay in a corner.",
+  "tags": [
+    "buttons",
+    "capture",
+    "productivity"
+  ],
+  "sections": [
+    {
+      "key": "ideas",
+      "name": "Ideas",
+      "icon": "lightbulb",
+      "color": "#e0a100",
+      "title": "Idea",
+      "view": "cards",
+      "sort": {
+        "f": "spark",
+        "dir": "desc"
+      },
+      "fields": [
+        {
+          "key": "kind",
+          "name": "Kind",
+          "type": "select",
+          "opts": [
+            "App",
+            "Writing",
+            "Home",
+            "Gift",
+            "Trip",
+            "Other"
+          ]
+        },
+        {
+          "key": "spark",
+          "name": "Spark",
+          "type": "rating",
+          "description": "How excited are you about it?"
+        },
+        {
+          "key": "next",
+          "name": "First small step",
+          "type": "text",
+          "maxLength": 160
+        }
+      ],
+      "entries": [
+        {
+          "title": "A jar of good news",
+          "vals": {
+            "kind": "Home",
+            "spark": 4,
+            "next": "Find a jar"
+          },
+          "notes": "Write one good thing a week and read them all in December."
+        },
+        {
+          "title": "Postcards to the grandparents",
+          "vals": {
+            "kind": "Gift",
+            "spark": 5,
+            "next": "Buy twelve stamps"
+          }
+        }
+      ]
+    }
+  ],
+  "buttons": [
+    {
+      "key": "idea",
+      "name": "New idea",
+      "icon": "lightbulb",
+      "color": "#c98a00",
+      "act": "entry",
+      "arg": {
+        "sec": "ideas"
+      },
+      "mode": "free",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 154,
+      "size": "md"
+    },
+    {
+      "key": "today",
+      "name": "Do today",
+      "icon": "sun",
+      "act": "task",
+      "arg": {
+        "due": "today",
+        "priority": 2,
+        "tags": [
+          "today"
+        ]
+      },
+      "mode": "sticky",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 86,
+      "size": "md"
+    },
+    {
+      "key": "note",
+      "name": "Quick note",
+      "icon": "notes",
+      "act": "note",
+      "mode": "sticky",
+      "anchor": "bl",
+      "ox": 18,
+      "oy": 86,
+      "size": "md"
+    },
+    {
+      "key": "focus",
+      "name": "Focus",
+      "icon": "timer",
+      "act": "timer",
+      "mode": "sticky",
+      "anchor": "bl",
+      "ox": 18,
+      "oy": 18,
+      "size": "md"
+    },
+    {
+      "key": "ideas",
+      "name": "Open ideas",
+      "icon": "bookmark",
+      "act": "go",
+      "arg": {
+        "sec": "ideas"
+      },
+      "mode": "sticky",
+      "anchor": "tr",
+      "ox": 18,
+      "oy": 70,
+      "size": "sm"
+    }
+  ]
+}

@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>OpenTick Packs</title>
-<meta name="description" content="Sections and colour themes for OpenTick, made by people like you. Find one, copy its code, and add it in a few taps.">
+<meta name="description" content="Sections, themes, icons, extra fields, buttons and bundles for OpenTick, made by people like you. Find one, copy its code, and add it in a few taps.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2e5bc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1d2021" media="(prefers-color-scheme: dark)">
@@ -14,21 +16,12 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap bar">
-    <a class="brand" href="./" aria-label="OpenTick Packs, home"><span class="logo" aria-hidden="true"><img src="logo.png" alt="" width="30" height="30"></span><span>OpenTick <b>Packs</b></span></a>
-    <nav aria-label="Links">
-      <a href="https://jebbycodes.github.io/OpenTick/" rel="noopener">Open OpenTick</a>
-      <a href="https://github.com/JebbyCodes/OpenTick-Packs/blob/main/CONTRIBUTING.md" rel="noopener">Share a pack</a>
-      <a href="https://github.com/JebbyCodes/OpenTick-Packs" rel="noopener">GitHub</a>
-    </nav>
-  </div>
-</header>
+{{header}}
 
-<main class="wrap">
+<main id="main" class="wrap" tabindex="-1">
   <section class="hero">
-    <h1>Sections and themes for OpenTick, made by people like you</h1>
-    <p class="lead">A <b>pack</b> is a small file that adds a ready-made section (a reading list, a plant journal, a study planner…) or a set of colours to your OpenTick. Every pack has a <b>code</b>.</p>
+    <h1>Sections, themes, icons and more for OpenTick, made by people like you</h1>
+    <p class="lead">A <b>pack</b> is a small file that adds a ready-made section (a reading list, a plant journal, a study planner…), a theme, an icon set, extra fields for your tasks or quick buttons to your OpenTick. A <b>bundle</b> is a few packs that belong together. Every pack and bundle has a <b>code</b>.</p>
     <ol class="steps">
       <li><span>1</span><div><b>Find a pack</b><small>Search below, or browse.</small></div></li>
       <li><span>2</span><div><b>Copy its code</b><small>Like <code>K7QM-3XRD</code>.</small></div></li>
@@ -57,17 +50,15 @@
 
   <section class="share">
     <h2>Made something good?</h2>
-    <p>Build a section in OpenTick, export it from <i>Settings → Sections &amp; packs</i>, and send it here as a pull request. It is checked automatically (including how it affects OpenTick’s speed) and reviewed before it is published. <a href="https://github.com/JebbyCodes/OpenTick-Packs/blob/main/CONTRIBUTING.md" rel="noopener">How to send one →</a></p>
+    <p>Build a section in OpenTick and export it from <i>Settings → Sections &amp; packs</i>, or write a theme, an icon set or a set of buttons by hand. Send it here as a pull request: it is checked automatically (including how it affects OpenTick’s speed) and reviewed before it is published. <a href="docs/">How to make every kind of pack →</a> · <a href="contributing.html">How to send one →</a></p>
   </section>
 </main>
 
-<footer class="wrap foot">
-  <p>Packs are <b>data only</b>: sections, entries and colours, with no code in them. A pack cannot read or change what you already have unless it asks for a permission (for example to make a task from an entry); OpenTick shows that request before the pack is added and you choose what to allow. You see what is inside before anything is added. Each pack has its own licence, shown on its page.</p>
-  <p>This website and the library's tooling are free and unencumbered software, released into the public domain under the <a href="https://unlicense.org" rel="noopener">Unlicense</a>, like OpenTick itself.</p>
-</footer>
+{{footer}}
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
 <noscript><p class="wrap">This page needs JavaScript to list the packs. You can also browse the <a href="https://github.com/JebbyCodes/OpenTick-Packs/tree/main/packs">packs folder</a> on GitHub.</p></noscript>
 <script src="app.js"></script>
+<script src="bg.js" defer></script>
 </body>
 </html>

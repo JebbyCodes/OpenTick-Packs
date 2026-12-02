@@ -1,0 +1,17 @@
+{
+  "opentick": "bundle",
+  "format": 1,
+  "id": "focus-kit",
+  "name": "Focus kit",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A calm dark theme, a set of quick buttons for capturing ideas and starting the timer, and planning fields for your tasks. Take all three, or only the parts you like.",
+  "tags": ["productivity", "theme", "buttons"],
+  "packs": [
+    { "id": "studio-themes", "note": "Three themes with sliders; Midnight ink is the dark one" },
+    { "id": "quick-capture", "note": "Round buttons for ideas, today’s tasks, notes and the timer" },
+    { "id": "planning-fields", "note": "Estimate, energy and “waiting on” fields on every task" },
+    { "id": "soft-icons", "note": "Rounded icons to go with it", "optional": true }
+  ]
+}

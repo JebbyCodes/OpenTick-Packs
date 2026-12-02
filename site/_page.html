@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{title}} · OpenTick Packs</title>
+<meta name="description" content="{{description}}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2e5bc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d2021" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="{{root}}logo.png">
+<link rel="apple-touch-icon" href="{{root}}logo.png">
+<link rel="stylesheet" href="{{root}}style.css">
+</head>
+<body>
+{{header}}
+<main id="main" class="wrap doc{{wide}}" tabindex="-1">
+{{nav}}
+<article class="prose">
+{{body}}
+</article>
+</main>
+{{footer}}
+<script src="{{root}}bg.js" defer></script>
+</body>
+</html>

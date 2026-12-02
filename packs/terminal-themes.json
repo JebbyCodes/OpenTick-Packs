@@ -1,0 +1,143 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "terminal-themes",
+  "name": "Terminal themes",
+  "description": "Monospace themes for people who like a terminal: Green screen and Amber (dark, with scan lines and a text glow you can turn down to nothing) and Paper tape (light). Square corners are an option.",
+  "tags": [
+    "theme",
+    "monospace"
+  ],
+  "themes": [
+    {
+      "name": "Green screen",
+      "base": "dark",
+      "vars": {
+        "--bg": "#0b140d",
+        "--side": "#08100a",
+        "--card": "#0f1c12",
+        "--text": "#b9f5c4",
+        "--muted": "#76b583",
+        "--line": "#1f3d27",
+        "--hover": "#12241a",
+        "--sel": "#1b3d25",
+        "--acc": "#4cff7a",
+        "--on-acc": "#04120a",
+        "--red": "#ff6b5e",
+        "--p1": "#5ec8ff",
+        "--p2": "#ffd166",
+        "--p3": "#ff6b5e"
+      },
+      "options": [
+        {
+          "id": "scan",
+          "label": "Scan lines",
+          "type": "range",
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "def": 20
+        },
+        {
+          "id": "glow",
+          "label": "Text glow",
+          "type": "range",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "def": 30
+        },
+        {
+          "id": "square",
+          "label": "Square corners",
+          "type": "toggle",
+          "def": true
+        }
+      ],
+      "css": "body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace}\n.task,.nav,.card,.btn,.mbox,input,select,textarea{border-radius:calc((1 - var(--opt-square)) * 8px)}\n.nav.on,.nav[aria-current=page]{box-shadow:inset 3px 0 0 var(--acc)}\nbody{text-shadow:0 0 calc(var(--opt-glow) * .12px) color-mix(in srgb,var(--text) 70%,transparent)}\nbody::after{content:\"\";position:fixed;inset:0;pointer-events:none;z-index:99999;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,calc(var(--opt-scan) / 100 * .35)) 2px 3px)}"
+    },
+    {
+      "name": "Amber",
+      "base": "dark",
+      "vars": {
+        "--bg": "#140d02",
+        "--side": "#0e0901",
+        "--card": "#1b1204",
+        "--text": "#ffd9a0",
+        "--muted": "#c0914f",
+        "--line": "#3d2c0e",
+        "--hover": "#22170a",
+        "--sel": "#3d2b0b",
+        "--acc": "#ffb000",
+        "--on-acc": "#1a1000",
+        "--red": "#ff7050",
+        "--p1": "#7fc8ff",
+        "--p2": "#ffb000",
+        "--p3": "#ff7050"
+      },
+      "options": [
+        {
+          "id": "scan",
+          "label": "Scan lines",
+          "type": "range",
+          "min": 0,
+          "max": 60,
+          "step": 5,
+          "def": 20
+        },
+        {
+          "id": "glow",
+          "label": "Text glow",
+          "type": "range",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "def": 30
+        },
+        {
+          "id": "square",
+          "label": "Square corners",
+          "type": "toggle",
+          "def": true
+        }
+      ],
+      "css": "body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace}\n.task,.nav,.card,.btn,.mbox,input,select,textarea{border-radius:calc((1 - var(--opt-square)) * 8px)}\n.nav.on,.nav[aria-current=page]{box-shadow:inset 3px 0 0 var(--acc)}\nbody{text-shadow:0 0 calc(var(--opt-glow) * .12px) color-mix(in srgb,var(--text) 70%,transparent)}\nbody::after{content:\"\";position:fixed;inset:0;pointer-events:none;z-index:99999;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,calc(var(--opt-scan) / 100 * .35)) 2px 3px)}"
+    },
+    {
+      "name": "Paper tape",
+      "base": "light",
+      "vars": {
+        "--bg": "#f4f4ee",
+        "--side": "#e9e9e1",
+        "--card": "#fbfbf6",
+        "--text": "#1d1d1b",
+        "--muted": "#5c5c55",
+        "--line": "#c9c9bd",
+        "--hover": "#e2e2d8",
+        "--sel": "#d6d6c6",
+        "--acc": "#2d5a3d",
+        "--on-acc": "#ffffff",
+        "--red": "#a63228",
+        "--p1": "#1f5c8a",
+        "--p2": "#7a4f0c",
+        "--p3": "#a63228"
+      },
+      "options": [
+        {
+          "id": "square",
+          "label": "Square corners",
+          "type": "toggle",
+          "def": true
+        }
+      ],
+      "css": "body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,\"Liberation Mono\",monospace}\n.task,.nav,.card,.btn,.mbox,input,select,textarea{border-radius:calc((1 - var(--opt-square)) * 8px)}\n.nav.on,.nav[aria-current=page]{box-shadow:inset 3px 0 0 var(--acc)}"
+    }
+  ]
+}

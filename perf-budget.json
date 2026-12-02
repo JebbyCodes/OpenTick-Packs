@@ -4,5 +4,8 @@
   "firstDrawMs": { "warn": 250, "fail": 900 },
   "typicalDrawMs": { "warn": 150, "fail": 500 },
   "elements": { "warn": 4000, "fail": 12000 },
-  "themeMs": { "warn": 120, "fail": 400 }
+  "themeMs": { "warn": 120, "fail": 400 },
+  "buttonsMs": { "warn": 30, "fail": 120 },
+  "fieldsMs": { "warn": 60, "fail": 250 },
+  "iconsMs": { "warn": 200, "fail": 700 }
 }

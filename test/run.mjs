@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const dir = dirname(fileURLToPath(import.meta.url)), noBrowser = process.argv.includes('--no-browser');
-const tests = [['codes.test.mjs', false], ['rules.test.mjs', false], ['validate.test.mjs', false], ['build.test.mjs', false], ['usage.test.mjs', false], ['reading-tracker.test.mjs', false], ['site.test.mjs', true], ['perf.test.mjs', true]];
+const tests = [['codes.test.mjs', false], ['rules.test.mjs', false], ['validate.test.mjs', false], ['build.test.mjs', false], ['usage.test.mjs', false], ['reading-tracker.test.mjs', false], ['demo-packs.test.mjs', false], ['site.test.mjs', true], ['perf.test.mjs', true]];
 let failed = 0;
 for (const [file, browser] of tests) {
   if (browser && noBrowser) { console.log(`- ${file} (skipped: --no-browser)`); continue; }

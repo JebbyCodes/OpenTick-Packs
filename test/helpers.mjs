@@ -1,12 +1,14 @@
 // A throw-away copy of this repository in a temporary folder (with its own git history) for tests that change files and run the real scripts.
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT, openTickDir } from '../scripts/lib/app.mjs';
+// how many files of a kind the library has right now (so a test does not break each time a pack is added)
+export const countIn = d => readdirSync(join(ROOT, d)).filter(f => f.endsWith('.json')).length;
 export function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'packs-sandbox-'));
-  for (const f of ['scripts', 'packs', 'site', 'package.json', 'perf-budget.json', '.gitignore']) cpSync(join(ROOT, f), join(dir, f), { recursive: true });
+  for (const f of ['scripts', 'packs', 'bundles', 'sources', 'site', 'docs', 'legal', 'package.json', 'perf-budget.json', '.gitignore', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md']) if (existsSync(join(ROOT, f))) cpSync(join(ROOT, f), join(dir, f), { recursive: true });
   const git = (...a) => execFileSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=Test', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'base');
   const env = { ...process.env, OPENTICK_DIR: openTickDir(), USAGE_URL: '' }; // (USAGE_URL: a build in a test publishes no usage address unless the test says so)

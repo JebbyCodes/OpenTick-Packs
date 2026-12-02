@@ -1,0 +1,179 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "studio-themes",
+  "name": "Studio themes",
+  "description": "Three themes with sliders: how round the corners are, how much the main button glows, tighter rows, and the edge colour of cards. Midnight ink (dark), Linen (light) and Peach fizz (warm light).",
+  "tags": [
+    "theme",
+    "appearance"
+  ],
+  "themes": [
+    {
+      "name": "Midnight ink",
+      "base": "dark",
+      "vars": {
+        "--bg": "#12141c",
+        "--side": "#0e1016",
+        "--card": "#181b26",
+        "--text": "#e6e8f0",
+        "--muted": "#9199ad",
+        "--line": "#2a2e3d",
+        "--hover": "#1c2030",
+        "--sel": "#27325a",
+        "--acc": "#7c9cff",
+        "--on-acc": "#0c1020",
+        "--red": "#ff7a85",
+        "--p1": "#6fb7ff",
+        "--p2": "#f0c36a",
+        "--p3": "#ff7a85"
+      },
+      "options": [
+        {
+          "id": "round",
+          "label": "Corner roundness",
+          "type": "range",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "def": 10
+        },
+        {
+          "id": "glow",
+          "label": "Glow around the main button",
+          "type": "range",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "def": 25
+        },
+        {
+          "id": "compact",
+          "label": "Tighter rows",
+          "type": "toggle",
+          "def": false
+        },
+        {
+          "id": "edge",
+          "label": "Edge colour of cards",
+          "type": "color",
+          "def": "#7c9cff"
+        }
+      ],
+      "css": ".task,.nav,.card,.btn,.mbox,input,select,textarea{border-radius:calc(var(--opt-round) * 1px)}\n.mbox{border-radius:calc(var(--opt-round) * 1.6px)}\n.pri{box-shadow:0 0 calc(var(--opt-glow) * .3px) color-mix(in srgb,var(--acc) calc(var(--opt-glow) * 1%),transparent)}\n.task{padding-block:calc(9px - var(--opt-compact) * 4px)}\n.card{border-left:3px solid var(--opt-edge)}"
+    },
+    {
+      "name": "Linen",
+      "base": "light",
+      "vars": {
+        "--bg": "#f7f3ec",
+        "--side": "#efe9de",
+        "--card": "#fffdf9",
+        "--text": "#2b2722",
+        "--muted": "#625a4e",
+        "--line": "#ddd4c4",
+        "--hover": "#ebe4d6",
+        "--sel": "#e3d8c0",
+        "--acc": "#7d5126",
+        "--on-acc": "#ffffff",
+        "--red": "#a8302a",
+        "--p1": "#27628f",
+        "--p2": "#80560a",
+        "--p3": "#a8302a"
+      },
+      "options": [
+        {
+          "id": "round",
+          "label": "Corner roundness",
+          "type": "range",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "def": 8
+        },
+        {
+          "id": "glow",
+          "label": "Glow around the main button",
+          "type": "range",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "def": 25
+        },
+        {
+          "id": "compact",
+          "label": "Tighter rows",
+          "type": "toggle",
+          "def": false
+        },
+        {
+          "id": "edge",
+          "label": "Edge colour of cards",
+          "type": "color",
+          "def": "#c9a06b"
+        }
+      ],
+      "css": ".task,.nav,.card,.btn,.mbox,input,select,textarea{border-radius:calc(var(--opt-round) * 1px)}\n.mbox{border-radius:calc(var(--opt-round) * 1.6px)}\n.pri{box-shadow:0 0 calc(var(--opt-glow) * .3px) color-mix(in srgb,var(--acc) calc(var(--opt-glow) * 1%),transparent)}\n.task{padding-block:calc(9px - var(--opt-compact) * 4px)}\n.card{border-left:3px solid var(--opt-edge)}"
+    },
+    {
+      "name": "Peach fizz",
+      "base": "light",
+      "vars": {
+        "--bg": "#fff6f0",
+        "--side": "#ffece1",
+        "--card": "#ffffff",
+        "--text": "#3a2420",
+        "--muted": "#85594f",
+        "--line": "#f3d6c8",
+        "--hover": "#ffe2d2",
+        "--sel": "#ffd0b8",
+        "--acc": "#b53a25",
+        "--on-acc": "#ffffff",
+        "--red": "#b02b1a",
+        "--p1": "#206a89",
+        "--p2": "#80510a",
+        "--p3": "#b02b1a"
+      },
+      "options": [
+        {
+          "id": "round",
+          "label": "Corner roundness",
+          "type": "range",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "def": 14
+        },
+        {
+          "id": "glow",
+          "label": "Glow around the main button",
+          "type": "range",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "def": 25
+        },
+        {
+          "id": "compact",
+          "label": "Tighter rows",
+          "type": "toggle",
+          "def": false
+        },
+        {
+          "id": "edge",
+          "label": "Edge colour of cards",
+          "type": "color",
+          "def": "#f0907e"
+        }
+      ],
+      "css": ".task,.nav,.card,.btn,.mbox,input,select,textarea{border-radius:calc(var(--opt-round) * 1px)}\n.mbox{border-radius:calc(var(--opt-round) * 1.6px)}\n.pri{box-shadow:0 0 calc(var(--opt-glow) * .3px) color-mix(in srgb,var(--acc) calc(var(--opt-glow) * 1%),transparent)}\n.task{padding-block:calc(9px - var(--opt-compact) * 4px)}\n.card{border-left:3px solid var(--opt-edge)}"
+    }
+  ]
+}

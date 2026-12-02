@@ -1,0 +1,28 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "soft-icons",
+  "name": "Soft icons",
+  "description": "A rounder, lighter line style for the icons you use most (checks, bells, folders, the notes toolbar…), plus fourteen small drawings for the icon picker: sprout, cactus, kite, lantern and more.",
+  "tags": [
+    "icons",
+    "appearance"
+  ],
+  "icons": [
+    {
+      "key": "soft",
+      "name": "Soft lines",
+      "style": "stroke",
+      "weight": 1.5,
+      "round": true,
+      "viewBox": "0 0 24 24"
+    }
+  ]
+}

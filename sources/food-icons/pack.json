@@ -1,0 +1,28 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "food-icons",
+  "name": "Food icons",
+  "description": "Sixteen food and kitchen drawings for the icon picker: use them on lists, recipes, shopping and meal-plan entries.",
+  "tags": [
+    "icons",
+    "food"
+  ],
+  "icons": [
+    {
+      "key": "food",
+      "name": "Food",
+      "style": "stroke",
+      "weight": 1.5,
+      "round": true,
+      "viewBox": "0 0 24 24"
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "recipe-box",
+  "name": "Recipe box",
+  "description": "A recipe collection with its own warm look: cards with stars and cooking time, a stripe in the colour of the meal, and a strip of totals. Comes with four simple recipes to get you started.",
+  "tags": [
+    "recipes",
+    "food",
+    "cooking"
+  ],
+  "sections": [
+    {
+      "key": "recipes",
+      "name": "Recipes",
+      "icon": "utensils",
+      "color": "#d9772b",
+      "title": "Recipe",
+      "view": "cards",
+      "group": "meal",
+      "sort": {
+        "f": "rating",
+        "dir": "desc"
+      },
+      "fields": [
+        {
+          "key": "meal",
+          "name": "Meal",
+          "type": "select",
+          "opts": [
+            "Breakfast",
+            "Lunch",
+            "Dinner",
+            "Snack",
+            "Dessert"
+          ],
+          "default": "Dinner"
+        },
+        {
+          "key": "rating",
+          "name": "Rating",
+          "type": "rating"
+        },
+        {
+          "key": "time",
+          "name": "Time",
+          "type": "number",
+          "min": 0,
+          "max": 600,
+          "integer": true,
+          "format": {
+            "unit": "min",
+            "decimals": 0
+          }
+        },
+        {
+          "key": "servings",
+          "name": "Servings",
+          "type": "number",
+          "min": 1,
+          "max": 50,
+          "integer": true,
+          "default": 4
+        },
+        {
+          "key": "difficulty",
+          "name": "Difficulty",
+          "type": "select",
+          "opts": [
+            "Easy",
+            "Medium",
+            "Hard"
+          ],
+          "default": "Easy"
+        },
+        {
+          "key": "tried",
+          "name": "I have cooked it",
+          "type": "check"
+        },
+        {
+          "key": "source",
+          "name": "Where it came from",
+          "type": "text",
+          "maxLength": 160
+        },
+        {
+          "key": "link",
+          "name": "Link",
+          "type": "url"
+        },
+        {
+          "key": "ingredients",
+          "name": "Ingredients",
+          "type": "note",
+          "maxLength": 1500
+        },
+        {
+          "key": "steps",
+          "name": "Steps",
+          "type": "note",
+          "maxLength": 2500
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#d9772b",
+          "radius": "md",
+          "density": "roomy",
+          "surface": "outline",
+          "font": "serif"
+        },
+        "header": {
+          "tagline": "Keep the ones you cook twice.",
+          "banner": "stripe"
+        },
+        "summary": [
+          {
+            "label": "Recipes",
+            "calc": "count"
+          },
+          {
+            "label": "Cooked",
+            "calc": "percent",
+            "where": {
+              "field": "tried",
+              "filled": true
+            }
+          },
+          {
+            "label": "Average time",
+            "calc": "avg",
+            "field": "time"
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "{meal} · {difficulty}",
+          "stars": "rating",
+          "meta": [
+            "time",
+            "servings"
+          ],
+          "accent": {
+            "field": "meal",
+            "colors": {
+              "Breakfast": "#e0a100",
+              "Lunch": "#6aa84f",
+              "Dinner": "#d9772b",
+              "Snack": "#8e5cf7",
+              "Dessert": "#d1558b"
+            }
+          }
+        },
+        "views": [
+          "cards",
+          "list",
+          "table"
+        ],
+        "empty": "No recipes yet. Add the one you made last week."
+      },
+      "entries": [
+        {
+          "title": "Tomato soup",
+          "vals": {
+            "meal": "Lunch",
+            "rating": 4,
+            "time": 35,
+            "servings": 4,
+            "difficulty": "Easy",
+            "ingredients": "- 1 kg ripe tomatoes\n- 1 onion\n- 2 cloves garlic\n- 500 ml stock\n- olive oil, salt, pepper",
+            "steps": "1. Soften the chopped onion and garlic in oil.\n2. Add the tomatoes and stock and simmer for 20 minutes.\n3. Blend until smooth and season to taste."
+          }
+        },
+        {
+          "title": "Overnight oats",
+          "vals": {
+            "meal": "Breakfast",
+            "rating": 3,
+            "time": 5,
+            "servings": 1,
+            "difficulty": "Easy",
+            "ingredients": "- 50 g rolled oats\n- 120 ml milk\n- 1 tbsp yoghurt\n- fruit to top",
+            "steps": "1. Stir the oats, milk and yoghurt in a jar.\n2. Leave in the fridge overnight.\n3. Top with fruit."
+          }
+        },
+        {
+          "title": "Sheet-pan vegetables and chickpeas",
+          "vals": {
+            "meal": "Dinner",
+            "rating": 5,
+            "time": 40,
+            "servings": 3,
+            "difficulty": "Easy",
+            "tried": true,
+            "ingredients": "- 2 tins chickpeas\n- 1 red onion\n- 2 peppers\n- 1 courgette\n- 2 tbsp olive oil\n- paprika, salt",
+            "steps": "1. Heat the oven to 220 °C.\n2. Toss everything with the oil and spices on a tray.\n3. Roast for 30 minutes, turning once."
+          }
+        },
+        {
+          "title": "Baked apples",
+          "vals": {
+            "meal": "Dessert",
+            "rating": 4,
+            "time": 45,
+            "servings": 4,
+            "difficulty": "Easy",
+            "ingredients": "- 4 apples\n- 2 tbsp raisins\n- 1 tsp cinnamon\n- 1 tbsp honey",
+            "steps": "1. Core the apples and fill the holes with raisins, cinnamon and honey.\n2. Bake at 180 °C for 35 to 40 minutes."
+          }
+        }
+      ]
+    }
+  ]
+}

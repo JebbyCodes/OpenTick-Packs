@@ -29,6 +29,21 @@ const quick = { runs: 1, throttle: 2, budget };
   assert.deepEqual(t.errors, [], t.errors.join('\n')); assert.ok(t.themes.length >= 2 && t.themes.every(x => x.applied), 'every theme was switched on and changed the colours'); assert.ok(t.checks.some(c => c.name === 'Switching a theme'));
   const md = report({ ...res }, '0.0.0'); assert.match(md, /Performance and error check/); assert.match(md, /`garden-journal`/); assert.match(md, /`calm-themes`/);
 }
+// ---- the parts of format 3: icon sets, extra fields and quick buttons are measured, and a pack made only of them is not "empty" ----
+{
+  const ids = ['soft-icons', 'planning-fields', 'quick-capture'], packs = ids.map(id => ({ id, file: join(ROOT, 'packs', id + '.json') }));
+  const res = await measure({ app, packs, ...quick }), [ic, fl, qb] = res.results;
+  for (const r of res.results) assert.deepEqual(r.errors, [], r.id + ': ' + r.errors.join('\n'));
+  assert.ok(ic.checks.some(c => c.name === 'Switching an icon set') && ic.iconSets.every(x => x.replaced > 0), 'the icon set changed the icons it says it replaces');
+  assert.ok(fl.checks.some(c => c.name === 'Extra fields') && fl.fields.tasks > 0, 'the extra fields were drawn in the task panel');
+  assert.ok(qb.checks.some(c => c.name === 'Quick buttons') && qb.buttons.shown > 0, 'the quick buttons were drawn');
+  assert.match(report(res, '0.0.0'), /Buttons · fields · icons/);
+  // an icon set that replaces nothing visible, and fields/buttons that never appear, are caught
+  const flat = JSON.parse(readFileSync(join(ROOT, 'packs', 'soft-icons.json'), 'utf8')); const key = flat.icons[0].key;
+  const same = pack('p-same-icons', { sections: [], themes: [], icons: [{ key, name: 'Same', style: 'stroke', weight: 1.5, replace: { nonexistent: 'M1 1L2 2' }, add: {} }], format: 3 });
+  const bad = (await measure({ app, packs: [same], ...quick })).results[0];
+  assert.equal(bad.status, 'fail', JSON.stringify(bad.errors));
+}
 // ---- far too heavy: the most the app accepts in one section (500 entries, 24 fields), which makes a very wide table ----
 {
   const fields = Array.from({ length: 24 }, (_, i) => ({ key: 'f' + i, name: 'Field ' + i, type: i % 3 === 0 ? 'number' : i % 3 === 1 ? 'check' : 'text' }));
@@ -66,4 +81,4 @@ const quick = { runs: 1, throttle: 2, budget };
   const res = await measure({ app, packs: [pack('p-bad-theme', { themes: [{ name: 'Odd', vars: { '--bg': '#101010', '--text': '#f0f0f0' } }], sections: [] }), { id: 'garden-journal', file: join(ROOT, 'packs', 'garden-journal.json') }], ...quick });
   assert.equal(res.results[1].errors.length, 0, res.results[1].errors.join('\n'));
 }
-console.log('perf tests passed (real packs measured, a heavy pack fails, a page error, a request to the internet and a console error are caught, empty and broken packs fail)');
+console.log('perf tests passed (real packs measured, icon sets, extra fields and quick buttons measured, a heavy pack fails, a page error, a request to the internet and a console error are caught, empty and broken packs fail)');

@@ -1,0 +1,120 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "planning-fields",
+  "name": "Planning fields",
+  "description": "Adds a Planning box to every task (estimate in minutes, energy, where you can do it, and a “waiting on someone” note that only shows when it matters) and a Meeting box to notes (attendees, decision, follow-up date).",
+  "tags": [
+    "tasks",
+    "planning",
+    "notes"
+  ],
+  "extends": [
+    {
+      "target": "tasks",
+      "name": "Planning",
+      "row": [
+        "estimate",
+        "energy"
+      ],
+      "fields": [
+        {
+          "key": "estimate",
+          "name": "Estimate",
+          "type": "number",
+          "placeholder": "e.g. 45",
+          "min": 0,
+          "max": 1440,
+          "integer": true,
+          "format": {
+            "unit": "min"
+          }
+        },
+        {
+          "key": "hours",
+          "name": "In hours",
+          "type": "calculated",
+          "formula": "round([estimate] / 60, 1)",
+          "format": {
+            "unit": "h",
+            "decimals": 1
+          }
+        },
+        {
+          "key": "energy",
+          "name": "Energy it needs",
+          "type": "select",
+          "opts": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "default": "Medium"
+        },
+        {
+          "key": "context",
+          "name": "Where I can do it",
+          "type": "multiselect",
+          "opts": [
+            "Anywhere",
+            "Home",
+            "Office",
+            "Computer",
+            "Phone",
+            "Errands"
+          ],
+          "placeholder": "Choose any"
+        },
+        {
+          "key": "waiting",
+          "name": "Waiting on someone",
+          "type": "check"
+        },
+        {
+          "key": "waiting-for",
+          "name": "Waiting for",
+          "type": "text",
+          "placeholder": "Who, and what for",
+          "maxLength": 120,
+          "visibleWhen": {
+            "field": "waiting",
+            "equals": true
+          }
+        }
+      ]
+    },
+    {
+      "target": "notes",
+      "name": "Meeting",
+      "row": [
+        "followup"
+      ],
+      "fields": [
+        {
+          "key": "attendees",
+          "name": "Who was there",
+          "type": "text",
+          "maxLength": 200
+        },
+        {
+          "key": "decision",
+          "name": "What was decided",
+          "type": "note",
+          "maxLength": 600
+        },
+        {
+          "key": "followup",
+          "name": "Follow up by",
+          "type": "date"
+        }
+      ]
+    }
+  ]
+}

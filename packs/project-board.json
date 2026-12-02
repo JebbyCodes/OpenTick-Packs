@@ -1,0 +1,253 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "id": "project-board",
+  "name": "Project board",
+  "description": "A board for projects: columns for Idea, Planned, Doing, Waiting and Done, cards with a progress bar and days left, and a strip of totals on top. All the drawing is OpenTick’s, in the colours of your theme.",
+  "tags": [
+    "projects",
+    "board",
+    "planning"
+  ],
+  "sections": [
+    {
+      "key": "projects",
+      "name": "Projects",
+      "icon": "briefcase",
+      "color": "#2f9e8f",
+      "title": "Project",
+      "view": "board",
+      "group": "status",
+      "sort": {
+        "f": "priority",
+        "dir": "desc"
+      },
+      "fields": [
+        {
+          "key": "status",
+          "name": "Status",
+          "type": "select",
+          "opts": [
+            "Idea",
+            "Planned",
+            "Doing",
+            "Waiting",
+            "Done"
+          ],
+          "default": "Planned"
+        },
+        {
+          "key": "priority",
+          "name": "Priority",
+          "type": "select",
+          "opts": [
+            "Low",
+            "Normal",
+            "High"
+          ],
+          "default": "Normal"
+        },
+        {
+          "key": "area",
+          "name": "Area",
+          "type": "select",
+          "opts": [
+            "Work",
+            "Home",
+            "Study",
+            "Health",
+            "Side project"
+          ]
+        },
+        {
+          "key": "due",
+          "name": "Due",
+          "type": "date"
+        },
+        {
+          "key": "days-left",
+          "name": "Days left",
+          "type": "calculated",
+          "formula": "[due] - today()",
+          "format": {
+            "unit": "days",
+            "decimals": 0
+          },
+          "visibleWhen": {
+            "field": "status",
+            "notEquals": "Done"
+          }
+        },
+        {
+          "key": "progress",
+          "name": "Progress",
+          "type": "number",
+          "min": 0,
+          "max": 100,
+          "integer": true,
+          "default": 0,
+          "format": {
+            "suffix": "%",
+            "progress": true,
+            "progressMax": 100
+          }
+        },
+        {
+          "key": "hours",
+          "name": "Hours spent",
+          "type": "number",
+          "min": 0,
+          "format": {
+            "decimals": 1,
+            "unit": "h"
+          }
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#2f9e8f",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft",
+          "font": "rounded"
+        },
+        "header": {
+          "tagline": "What is moving, what is waiting, what is done.",
+          "banner": "gradient"
+        },
+        "summary": [
+          {
+            "label": "Doing",
+            "calc": "count",
+            "where": {
+              "field": "status",
+              "equals": "Doing"
+            }
+          },
+          {
+            "label": "Waiting",
+            "calc": "count",
+            "where": {
+              "field": "status",
+              "equals": "Waiting"
+            }
+          },
+          {
+            "label": "Average progress",
+            "calc": "avg",
+            "field": "progress"
+          },
+          {
+            "label": "Done",
+            "calc": "percent",
+            "where": {
+              "field": "status",
+              "equals": "Done"
+            }
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "{area}",
+          "badge": "priority",
+          "meter": "progress",
+          "meta": [
+            "due",
+            "days-left"
+          ],
+          "accent": {
+            "field": "status",
+            "colors": {
+              "Idea": "#8e8e93",
+              "Planned": "#4f8ef7",
+              "Doing": "#2f9e8f",
+              "Waiting": "#d9a21b",
+              "Done": "#6aa84f"
+            }
+          },
+          "footer": "Hours so far: {hours}"
+        },
+        "board": {
+          "field": "status"
+        },
+        "views": [
+          "board",
+          "cards",
+          "list",
+          "table"
+        ],
+        "empty": "No projects yet. Add the first one, even if it is only an idea."
+      },
+      "entries": [
+        {
+          "title": "Spring clean the garage",
+          "vals": {
+            "status": "Doing",
+            "priority": "Normal",
+            "area": "Home",
+            "due": "2027-04-30",
+            "progress": 40,
+            "hours": 6
+          }
+        },
+        {
+          "title": "Learn watercolour basics",
+          "vals": {
+            "status": "Planned",
+            "priority": "Low",
+            "area": "Side project",
+            "progress": 0
+          }
+        },
+        {
+          "title": "Plan the family reunion",
+          "vals": {
+            "status": "Waiting",
+            "priority": "High",
+            "area": "Home",
+            "due": "2027-07-10",
+            "progress": 55,
+            "hours": 9.5
+          },
+          "notes": "Waiting for dates from two cousins."
+        },
+        {
+          "title": "Redo the household budget",
+          "vals": {
+            "status": "Done",
+            "priority": "High",
+            "area": "Home",
+            "progress": 100,
+            "hours": 4
+          }
+        },
+        {
+          "title": "Write the club newsletter",
+          "vals": {
+            "status": "Doing",
+            "priority": "High",
+            "area": "Side project",
+            "due": "2027-01-15",
+            "progress": 70,
+            "hours": 3.5
+          }
+        },
+        {
+          "title": "Start a vegetable patch",
+          "vals": {
+            "status": "Idea",
+            "priority": "Low",
+            "area": "Health"
+          }
+        }
+      ]
+    }
+  ]
+}
