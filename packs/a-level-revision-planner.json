@@ -3,7 +3,7 @@
   "format": 3,
   "id": "a-level-revision-planner",
   "name": "A-level revision planner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "JebbyCodes",
   "description": "A complete A-level revision workspace: subjects, weekly availability, a dated revision timetable, specification topic tracking, confidence-based review intervals, exams, deadlines and weekly reviews.",
   "license": "Unlicense",
@@ -944,7 +944,7 @@
     {
       "key": "assessments",
       "name": "Exams and deadlines",
-      "icon": "clipboard-list",
+      "icon": "clipboard",
       "color": "#d18a3a",
       "title": "Assessment",
       "view": "cards",
@@ -1220,7 +1220,7 @@
     {
       "key": "weekly-reviews",
       "name": "Weekly reviews",
-      "icon": "chart-line",
+      "icon": "trending",
       "color": "#6f9f67",
       "title": "Week",
       "view": "cards",
@@ -1475,7 +1475,7 @@
     {
       "key": "assessments-go",
       "name": "Add assessment",
-      "icon": "clipboard-list",
+      "icon": "clipboard",
       "act": "entry",
       "arg": {
         "sec": "assessments"
