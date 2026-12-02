@@ -1,0 +1,1490 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "id": "a-level-revision-planner",
+  "name": "A-level revision planner",
+  "version": "1.0.0",
+  "author": "JebbyCodes",
+  "description": "A complete A-level revision workspace: subjects, weekly availability, a dated revision timetable, specification topic tracking, confidence-based review intervals, exams, deadlines and weekly reviews.",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "tags": [
+    "study",
+    "revision",
+    "education"
+  ],
+  "permissions": {
+    "sections": [
+      {
+        "id": "tasks",
+        "reason": "So a revision session, topic review or assessment can optionally be turned into a task when you choose to.",
+        "capabilities": [
+          {
+            "id": "create_record",
+            "scope": {},
+            "required": false,
+            "reason": "Create a task from a session, topic review or assessment when you press its action."
+          },
+          {
+            "id": "link_records",
+            "scope": {},
+            "required": false,
+            "reason": "Link the task created from an entry back to that entry."
+          }
+        ]
+      },
+      {
+        "id": "reminders",
+        "reason": "So you can opt into reminders for topic reviews and assessment dates.",
+        "capabilities": [
+          {
+            "id": "create_reminder",
+            "scope": {},
+            "required": false,
+            "reason": "Create the review-date, assessment and weekly check-in reminders in this planner."
+          }
+        ]
+      }
+    ]
+  },
+  "sections": [
+    {
+      "key": "subjects",
+      "name": "Subjects",
+      "icon": "graduation",
+      "color": "#477fc4",
+      "title": "Subject",
+      "view": "cards",
+      "sort": {
+        "f": "title",
+        "dir": "asc"
+      },
+      "groups": [
+        {
+          "key": "course",
+          "name": "Course details"
+        },
+        {
+          "key": "targets",
+          "name": "Targets and exams"
+        }
+      ],
+      "fields": [
+        {
+          "key": "qualification",
+          "name": "Qualification",
+          "type": "select",
+          "group": "course",
+          "opts": [
+            "A-level",
+            "AS-level",
+            "Other"
+          ],
+          "default": "A-level"
+        },
+        {
+          "key": "exam-board",
+          "name": "Exam board",
+          "type": "select",
+          "group": "course",
+          "opts": [
+            "AQA",
+            "OCR",
+            "Pearson Edexcel",
+            "WJEC",
+            "CCEA",
+            "Other",
+            "Not specified"
+          ],
+          "default": "Not specified"
+        },
+        {
+          "key": "subject-code",
+          "name": "Subject or specification code",
+          "type": "text",
+          "group": "course",
+          "maxLength": 60
+        },
+        {
+          "key": "spec-link",
+          "name": "Specification link",
+          "type": "url",
+          "group": "course",
+          "maxLength": 300,
+          "placeholder": "https://…"
+        },
+        {
+          "key": "weekly-target",
+          "name": "Weekly study target",
+          "type": "number",
+          "group": "targets",
+          "min": 0,
+          "max": 40,
+          "default": 3,
+          "format": {
+            "unit": "h",
+            "decimals": 1
+          }
+        },
+        {
+          "key": "priority",
+          "name": "Overall priority",
+          "type": "rating",
+          "group": "targets",
+          "default": 3,
+          "description": "Relative priority when balancing subjects."
+        },
+        {
+          "key": "exam-date",
+          "name": "Main exam date",
+          "type": "date",
+          "group": "targets"
+        },
+        {
+          "key": "days-to-exam",
+          "name": "Days until exam",
+          "type": "calculated",
+          "group": "targets",
+          "formula": "[exam-date] - today()",
+          "format": {
+            "unit": "days",
+            "decimals": 0
+          }
+        },
+        {
+          "key": "course-notes",
+          "name": "Course notes",
+          "type": "note",
+          "group": "course",
+          "maxLength": 1500
+        }
+      ],
+      "templates": [
+        {
+          "key": "new-a-level",
+          "name": "New A-level subject",
+          "title": "New subject",
+          "values": {
+            "qualification": "A-level",
+            "exam-board": "Not specified",
+            "weekly-target": 3,
+            "priority": 3
+          }
+        },
+        {
+          "key": "new-as",
+          "name": "New AS subject",
+          "title": "New subject",
+          "values": {
+            "qualification": "AS-level",
+            "exam-board": "Not specified",
+            "weekly-target": 2,
+            "priority": 3
+          }
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#477fc4",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft"
+        },
+        "header": {
+          "tagline": "Set up each course, specification and weekly target.",
+          "banner": "tint"
+        },
+        "summary": [
+          {
+            "label": "Subjects",
+            "calc": "count"
+          },
+          {
+            "label": "Weekly target",
+            "calc": "sum",
+            "field": "weekly-target"
+          },
+          {
+            "label": "Average priority",
+            "calc": "avg",
+            "field": "priority"
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "{qualification} · {exam-board}",
+          "stars": "priority",
+          "meta": [
+            "subject-code",
+            "weekly-target",
+            "exam-date"
+          ]
+        },
+        "views": [
+          "cards",
+          "list",
+          "table"
+        ],
+        "empty": "Add each subject and record its exam board, specification and weekly target."
+      }
+    },
+    {
+      "key": "availability",
+      "name": "Weekly availability",
+      "icon": "clock",
+      "color": "#3b9b82",
+      "title": "Study slot",
+      "view": "table",
+      "sort": {
+        "f": "day",
+        "dir": "asc"
+      },
+      "group": "day",
+      "fields": [
+        {
+          "key": "day",
+          "name": "Day",
+          "type": "select",
+          "opts": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday"
+          ]
+        },
+        {
+          "key": "time-window",
+          "name": "Available time",
+          "type": "text",
+          "placeholder": "e.g. 16:00–18:00",
+          "maxLength": 40
+        },
+        {
+          "key": "available-hours",
+          "name": "Available study time",
+          "type": "number",
+          "min": 0,
+          "max": 12,
+          "default": 1,
+          "format": {
+            "unit": "h",
+            "decimals": 1
+          }
+        },
+        {
+          "key": "energy",
+          "name": "Usual energy level",
+          "type": "select",
+          "opts": [
+            "Low",
+            "Medium",
+            "High"
+          ],
+          "default": "Medium"
+        },
+        {
+          "key": "location",
+          "name": "Study location",
+          "type": "select",
+          "opts": [
+            "Home",
+            "Library",
+            "School or college",
+            "Other"
+          ]
+        },
+        {
+          "key": "commitments",
+          "name": "Other commitments or notes",
+          "type": "note",
+          "maxLength": 500
+        }
+      ],
+      "templates": [
+        {
+          "key": "weekday-slot",
+          "name": "Weekday slot",
+          "title": "New weekday slot",
+          "values": {
+            "available-hours": 1,
+            "energy": "Medium"
+          }
+        },
+        {
+          "key": "weekend-slot",
+          "name": "Weekend slot",
+          "title": "New weekend slot",
+          "values": {
+            "available-hours": 2,
+            "energy": "Medium"
+          }
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#3b9b82",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft"
+        },
+        "header": {
+          "tagline": "Record recurring free time before placing revision sessions.",
+          "banner": "stripe"
+        },
+        "summary": [
+          {
+            "label": "Available slots",
+            "calc": "count"
+          },
+          {
+            "label": "Hours available",
+            "calc": "sum",
+            "field": "available-hours"
+          }
+        ],
+        "card": {
+          "title": "{day} · {time-window}",
+          "subtitle": "{location}",
+          "badge": "energy",
+          "meta": [
+            "available-hours",
+            "commitments"
+          ]
+        },
+        "views": [
+          "table",
+          "cards",
+          "list"
+        ],
+        "empty": "Add the times that are usually free. Add separate entries for separate windows."
+      }
+    },
+    {
+      "key": "topics",
+      "name": "Topic tracker",
+      "icon": "book-open",
+      "color": "#a477c5",
+      "title": "Topic",
+      "view": "cards",
+      "sort": {
+        "f": "priority-score",
+        "dir": "desc"
+      },
+      "group": "status",
+      "groups": [
+        {
+          "key": "specification",
+          "name": "Specification details"
+        },
+        {
+          "key": "mastery",
+          "name": "Understanding and priority"
+        },
+        {
+          "key": "review",
+          "name": "Review and resources"
+        }
+      ],
+      "fields": [
+        {
+          "key": "subject",
+          "name": "Subject",
+          "type": "text",
+          "group": "specification",
+          "maxLength": 80
+        },
+        {
+          "key": "exam-board",
+          "name": "Exam board",
+          "type": "select",
+          "group": "specification",
+          "opts": [
+            "AQA",
+            "OCR",
+            "Pearson Edexcel",
+            "WJEC",
+            "CCEA",
+            "Other",
+            "Not specified"
+          ],
+          "default": "Not specified"
+        },
+        {
+          "key": "paper-unit",
+          "name": "Paper or unit",
+          "type": "text",
+          "group": "specification",
+          "maxLength": 100
+        },
+        {
+          "key": "spec-reference",
+          "name": "Specification reference",
+          "type": "text",
+          "group": "specification",
+          "maxLength": 80
+        },
+        {
+          "key": "status",
+          "name": "Learning status",
+          "type": "select",
+          "group": "mastery",
+          "opts": [
+            "Not started",
+            "Learning",
+            "Needs practice",
+            "Secure"
+          ],
+          "default": "Not started"
+        },
+        {
+          "key": "confidence",
+          "name": "Confidence (1 = low, 5 = high)",
+          "type": "rating",
+          "group": "mastery",
+          "default": 3
+        },
+        {
+          "key": "importance",
+          "name": "Exam importance (1–5)",
+          "type": "rating",
+          "group": "mastery",
+          "default": 3
+        },
+        {
+          "key": "priority-score",
+          "name": "Revision priority score",
+          "type": "calculated",
+          "group": "mastery",
+          "formula": "round([importance] * (6 - [confidence]), 1)",
+          "format": {
+            "decimals": 1
+          }
+        },
+        {
+          "key": "mastery-percent",
+          "name": "Confidence indicator",
+          "type": "calculated",
+          "group": "mastery",
+          "formula": "round([confidence] * 20)",
+          "format": {
+            "style": "percent",
+            "progress": true,
+            "progressMax": 100
+          }
+        },
+        {
+          "key": "last-reviewed",
+          "name": "Last reviewed",
+          "type": "date",
+          "group": "review"
+        },
+        {
+          "key": "suggested-interval",
+          "name": "Suggested review interval",
+          "type": "calculated",
+          "group": "review",
+          "formula": "if([confidence] <= 2, 2, if([confidence] = 3, 5, if([confidence] = 4, 14, 30)))",
+          "format": {
+            "unit": "days",
+            "decimals": 0
+          }
+        },
+        {
+          "key": "suggested-date",
+          "name": "Suggested next review",
+          "type": "calculated",
+          "group": "review",
+          "formula": "[last-reviewed] + [suggested-interval]",
+          "format": {
+            "style": "date",
+            "dateFormat": "short"
+          }
+        },
+        {
+          "key": "next-review",
+          "name": "Set reminder date",
+          "type": "date",
+          "group": "review",
+          "description": "Enter the date you want OpenTick to remind you. Use the suggested date as a guide."
+        },
+        {
+          "key": "recent-score",
+          "name": "Latest practice score",
+          "type": "number",
+          "group": "review",
+          "min": 0,
+          "max": 100,
+          "format": {
+            "suffix": "%",
+            "decimals": 0
+          }
+        },
+        {
+          "key": "resources",
+          "name": "Useful resource",
+          "type": "url",
+          "group": "review",
+          "maxLength": 300
+        },
+        {
+          "key": "topic-notes",
+          "name": "Notes and misconceptions",
+          "type": "note",
+          "group": "review",
+          "maxLength": 3000
+        }
+      ],
+      "templates": [
+        {
+          "key": "new-topic",
+          "name": "New specification topic",
+          "title": "New topic",
+          "values": {
+            "status": "Not started",
+            "confidence": 3,
+            "importance": 3,
+            "exam-board": "Not specified"
+          }
+        },
+        {
+          "key": "needs-work",
+          "name": "Topic needing practice",
+          "title": "Topic to practise",
+          "values": {
+            "status": "Needs practice",
+            "confidence": 2,
+            "importance": 4,
+            "exam-board": "Not specified"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "review-task",
+          "name": "Create a topic-review task",
+          "icon": "checklist",
+          "op": "create_task",
+          "link": true,
+          "map": {
+            "title": "Review: {subject} — {title}",
+            "due": "{next-review}",
+            "notes": "Confidence: {confidence}/5. Latest practice score: {recent-score}%.",
+            "tags": "revision"
+          }
+        }
+      ],
+      "reminders": [
+        {
+          "id": "topic-review",
+          "name": "Topic review date",
+          "kind": "date",
+          "field": "next-review",
+          "before": [
+            0
+          ],
+          "time": "18:00",
+          "title": "Review {title}",
+          "body": "Revisit {subject} and update confidence, practice score and the next review date.",
+          "skipWhen": {
+            "field": "status",
+            "equals": "Secure"
+          }
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#a477c5",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft"
+        },
+        "header": {
+          "tagline": "Prioritise weaker, high-importance topics and keep a spaced-review trail.",
+          "banner": "gradient"
+        },
+        "summary": [
+          {
+            "label": "Topics tracked",
+            "calc": "count"
+          },
+          {
+            "label": "Secure",
+            "calc": "percent",
+            "where": {
+              "field": "status",
+              "equals": "Secure"
+            }
+          },
+          {
+            "label": "Average confidence",
+            "calc": "avg",
+            "field": "confidence"
+          },
+          {
+            "label": "Review dates set",
+            "calc": "count",
+            "where": {
+              "field": "next-review",
+              "filled": true
+            }
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "{subject} · {paper-unit}",
+          "badge": "status",
+          "meter": "mastery-percent",
+          "meta": [
+            "confidence",
+            "importance",
+            "next-review"
+          ],
+          "footer": "Priority score: {priority-score}"
+        },
+        "views": [
+          "cards",
+          "table",
+          "list"
+        ],
+        "empty": "Add topics from each specification. Use the same subject names in sessions and assessments."
+      }
+    },
+    {
+      "key": "sessions",
+      "name": "Revision timetable",
+      "icon": "calendar",
+      "color": "#4f8ef7",
+      "title": "Revision session",
+      "view": "table",
+      "sort": {
+        "f": "session-date",
+        "dir": "asc"
+      },
+      "group": "status",
+      "groups": [
+        {
+          "key": "schedule",
+          "name": "When and what"
+        },
+        {
+          "key": "method",
+          "name": "Session plan"
+        },
+        {
+          "key": "reflection",
+          "name": "After the session"
+        }
+      ],
+      "fields": [
+        {
+          "key": "subject",
+          "name": "Subject",
+          "type": "text",
+          "group": "schedule",
+          "maxLength": 80
+        },
+        {
+          "key": "topic",
+          "name": "Topic or specification point",
+          "type": "text",
+          "group": "schedule",
+          "maxLength": 120
+        },
+        {
+          "key": "session-date",
+          "name": "Date",
+          "type": "date",
+          "group": "schedule"
+        },
+        {
+          "key": "start-time",
+          "name": "Start time",
+          "type": "text",
+          "group": "schedule",
+          "placeholder": "e.g. 17:00",
+          "maxLength": 10
+        },
+        {
+          "key": "duration",
+          "name": "Duration",
+          "type": "number",
+          "group": "schedule",
+          "min": 5,
+          "max": 480,
+          "integer": true,
+          "default": 45,
+          "format": {
+            "unit": "min"
+          }
+        },
+        {
+          "key": "hours",
+          "name": "Duration in hours",
+          "type": "calculated",
+          "group": "schedule",
+          "formula": "round([duration] / 60, 2)",
+          "format": {
+            "unit": "h",
+            "decimals": 2
+          }
+        },
+        {
+          "key": "method",
+          "name": "Revision method",
+          "type": "select",
+          "group": "method",
+          "opts": [
+            "Active recall",
+            "Flashcards",
+            "Blurting",
+            "Teach the topic",
+            "Past-paper questions",
+            "Timed paper",
+            "Mixed practice",
+            "Mark and correct",
+            "Spaced review",
+            "Practical skills"
+          ],
+          "default": "Active recall"
+        },
+        {
+          "key": "priority",
+          "name": "Priority",
+          "type": "select",
+          "group": "method",
+          "opts": [
+            "Low",
+            "Normal",
+            "High"
+          ],
+          "default": "Normal"
+        },
+        {
+          "key": "status",
+          "name": "Status",
+          "type": "select",
+          "group": "method",
+          "opts": [
+            "Planned",
+            "In progress",
+            "Completed",
+            "Deferred",
+            "Skipped"
+          ],
+          "default": "Planned"
+        },
+        {
+          "key": "session-goal",
+          "name": "What will be completed?",
+          "type": "note",
+          "group": "method",
+          "maxLength": 1000
+        },
+        {
+          "key": "confidence-after",
+          "name": "Confidence after session",
+          "type": "rating",
+          "group": "reflection",
+          "visibleWhen": {
+            "field": "status",
+            "equals": "Completed"
+          }
+        },
+        {
+          "key": "practice-score",
+          "name": "Practice score",
+          "type": "number",
+          "group": "reflection",
+          "min": 0,
+          "max": 100,
+          "format": {
+            "suffix": "%",
+            "decimals": 0
+          },
+          "visibleWhen": {
+            "field": "status",
+            "equals": "Completed"
+          }
+        },
+        {
+          "key": "reflection",
+          "name": "What went well / what to revisit",
+          "type": "note",
+          "group": "reflection",
+          "maxLength": 1500,
+          "visibleWhen": {
+            "field": "status",
+            "equals": "Completed"
+          }
+        }
+      ],
+      "templates": [
+        {
+          "key": "active-recall",
+          "name": "Active-recall block",
+          "title": "New active-recall session",
+          "values": {
+            "method": "Active recall",
+            "duration": 45,
+            "status": "Planned",
+            "priority": "Normal"
+          }
+        },
+        {
+          "key": "exam-practice",
+          "name": "Exam-practice block",
+          "title": "New exam-practice session",
+          "values": {
+            "method": "Past-paper questions",
+            "duration": 60,
+            "status": "Planned",
+            "priority": "High"
+          }
+        },
+        {
+          "key": "quick-review",
+          "name": "Short review block",
+          "title": "New short review",
+          "values": {
+            "method": "Spaced review",
+            "duration": 25,
+            "status": "Planned",
+            "priority": "Normal"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "make-task",
+          "name": "Create a task for this session",
+          "icon": "checklist",
+          "op": "create_task",
+          "link": true,
+          "map": {
+            "title": "Revision: {subject} — {title}",
+            "due": "{session-date}",
+            "notes": "{topic} · {method} · {duration} minutes at {start-time}.",
+            "tags": "revision"
+          }
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#4f8ef7",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft"
+        },
+        "header": {
+          "tagline": "Your dated timetable. Add a row for each focused revision block.",
+          "banner": "gradient"
+        },
+        "summary": [
+          {
+            "label": "Planned sessions",
+            "calc": "count",
+            "where": {
+              "field": "status",
+              "equals": "Planned"
+            }
+          },
+          {
+            "label": "Completed",
+            "calc": "count",
+            "where": {
+              "field": "status",
+              "equals": "Completed"
+            }
+          },
+          {
+            "label": "Planned hours",
+            "calc": "sum",
+            "field": "hours",
+            "where": {
+              "field": "status",
+              "equals": "Planned"
+            }
+          },
+          {
+            "label": "Completed hours",
+            "calc": "sum",
+            "field": "hours",
+            "where": {
+              "field": "status",
+              "equals": "Completed"
+            }
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "{subject} · {topic}",
+          "badge": "status",
+          "meta": [
+            "session-date",
+            "start-time",
+            "duration",
+            "method"
+          ],
+          "footer": "{priority} priority"
+        },
+        "views": [
+          "table",
+          "cards",
+          "list"
+        ],
+        "empty": "Create sessions from your available study windows. Use the templates to add common session types quickly."
+      }
+    },
+    {
+      "key": "assessments",
+      "name": "Exams and deadlines",
+      "icon": "clipboard-list",
+      "color": "#d18a3a",
+      "title": "Assessment",
+      "view": "cards",
+      "sort": {
+        "f": "event-date",
+        "dir": "asc"
+      },
+      "group": "status",
+      "groups": [
+        {
+          "key": "details",
+          "name": "Assessment details"
+        },
+        {
+          "key": "preparation",
+          "name": "Preparation and results"
+        }
+      ],
+      "fields": [
+        {
+          "key": "subject",
+          "name": "Subject",
+          "type": "text",
+          "group": "details",
+          "maxLength": 80
+        },
+        {
+          "key": "exam-board",
+          "name": "Exam board",
+          "type": "select",
+          "group": "details",
+          "opts": [
+            "AQA",
+            "OCR",
+            "Pearson Edexcel",
+            "WJEC",
+            "CCEA",
+            "Other",
+            "Not specified"
+          ],
+          "default": "Not specified"
+        },
+        {
+          "key": "type",
+          "name": "Type",
+          "type": "select",
+          "group": "details",
+          "opts": [
+            "A-level exam",
+            "AS exam",
+            "Mock exam",
+            "Topic test",
+            "Practical",
+            "Coursework",
+            "NEA",
+            "EPQ",
+            "Other"
+          ],
+          "default": "A-level exam"
+        },
+        {
+          "key": "paper-unit",
+          "name": "Paper or unit",
+          "type": "text",
+          "group": "details",
+          "maxLength": 100
+        },
+        {
+          "key": "event-date",
+          "name": "Date",
+          "type": "date",
+          "group": "details"
+        },
+        {
+          "key": "days-remaining",
+          "name": "Days remaining",
+          "type": "calculated",
+          "group": "details",
+          "formula": "[event-date] - today()",
+          "format": {
+            "unit": "days",
+            "decimals": 0
+          }
+        },
+        {
+          "key": "status",
+          "name": "Preparation status",
+          "type": "select",
+          "group": "preparation",
+          "opts": [
+            "Upcoming",
+            "Preparing",
+            "Ready",
+            "Completed",
+            "Deferred"
+          ],
+          "default": "Upcoming"
+        },
+        {
+          "key": "priority",
+          "name": "Priority",
+          "type": "select",
+          "group": "preparation",
+          "opts": [
+            "Low",
+            "Normal",
+            "High"
+          ],
+          "default": "High"
+        },
+        {
+          "key": "target-score",
+          "name": "Target score (%)",
+          "type": "number",
+          "group": "preparation",
+          "min": 0,
+          "max": 100,
+          "format": {
+            "suffix": "%",
+            "decimals": 0
+          }
+        },
+        {
+          "key": "actual-score",
+          "name": "Actual score (%)",
+          "type": "number",
+          "group": "preparation",
+          "min": 0,
+          "max": 100,
+          "format": {
+            "suffix": "%",
+            "decimals": 0
+          }
+        },
+        {
+          "key": "preparation-notes",
+          "name": "Preparation notes",
+          "type": "note",
+          "group": "preparation",
+          "maxLength": 2000
+        }
+      ],
+      "templates": [
+        {
+          "key": "exam",
+          "name": "Exam",
+          "title": "New exam",
+          "values": {
+            "type": "A-level exam",
+            "status": "Upcoming",
+            "priority": "High",
+            "exam-board": "Not specified"
+          }
+        },
+        {
+          "key": "mock",
+          "name": "Mock examination",
+          "title": "New mock exam",
+          "values": {
+            "type": "Mock exam",
+            "status": "Upcoming",
+            "priority": "High",
+            "exam-board": "Not specified"
+          }
+        },
+        {
+          "key": "coursework",
+          "name": "Coursework or EPQ deadline",
+          "title": "New deadline",
+          "values": {
+            "type": "Coursework",
+            "status": "Preparing",
+            "priority": "Normal",
+            "exam-board": "Not specified"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "prep-task",
+          "name": "Create a preparation task",
+          "icon": "checklist",
+          "op": "create_task",
+          "link": true,
+          "map": {
+            "title": "Prepare: {subject} — {title}",
+            "due": "{event-date}",
+            "notes": "{type} · {paper-unit}. {preparation-notes}",
+            "tags": "assessment"
+          }
+        }
+      ],
+      "reminders": [
+        {
+          "id": "assessment-date",
+          "name": "Assessment reminders",
+          "kind": "date",
+          "field": "event-date",
+          "before": [
+            10080,
+            1440,
+            0
+          ],
+          "time": "18:00",
+          "title": "Prepare for {title}",
+          "body": "{subject} · {type}. Date: {event-date}.",
+          "skipWhen": {
+            "field": "status",
+            "equals": "Completed"
+          }
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#d18a3a",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft"
+        },
+        "header": {
+          "tagline": "Keep exams, mocks and coursework deadlines visible.",
+          "banner": "tint"
+        },
+        "summary": [
+          {
+            "label": "Assessments",
+            "calc": "count"
+          },
+          {
+            "label": "Upcoming",
+            "calc": "count",
+            "where": {
+              "field": "status",
+              "equals": "Upcoming"
+            }
+          },
+          {
+            "label": "Preparing",
+            "calc": "count",
+            "where": {
+              "field": "status",
+              "equals": "Preparing"
+            }
+          },
+          {
+            "label": "Ready",
+            "calc": "count",
+            "where": {
+              "field": "status",
+              "equals": "Ready"
+            }
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "{subject} · {type}",
+          "badge": "status",
+          "meta": [
+            "event-date",
+            "days-remaining",
+            "paper-unit"
+          ],
+          "footer": "{priority} priority"
+        },
+        "views": [
+          "cards",
+          "table",
+          "list"
+        ],
+        "empty": "Add exam papers, mocks, practicals and coursework deadlines."
+      }
+    },
+    {
+      "key": "weekly-reviews",
+      "name": "Weekly reviews",
+      "icon": "chart-line",
+      "color": "#6f9f67",
+      "title": "Week",
+      "view": "cards",
+      "sort": {
+        "f": "week-start",
+        "dir": "desc"
+      },
+      "groups": [
+        {
+          "key": "targets",
+          "name": "Targets and totals"
+        },
+        {
+          "key": "reflection",
+          "name": "Review and next steps"
+        }
+      ],
+      "fields": [
+        {
+          "key": "week-start",
+          "name": "Week starting",
+          "type": "date",
+          "group": "targets",
+          "default": "today"
+        },
+        {
+          "key": "hours-target",
+          "name": "Target study hours",
+          "type": "number",
+          "group": "targets",
+          "min": 0,
+          "max": 80,
+          "format": {
+            "unit": "h",
+            "decimals": 1
+          }
+        },
+        {
+          "key": "hours-planned",
+          "name": "Hours planned",
+          "type": "number",
+          "group": "targets",
+          "min": 0,
+          "max": 80,
+          "format": {
+            "unit": "h",
+            "decimals": 1
+          }
+        },
+        {
+          "key": "hours-completed",
+          "name": "Hours completed",
+          "type": "number",
+          "group": "targets",
+          "min": 0,
+          "max": 80,
+          "format": {
+            "unit": "h",
+            "decimals": 1
+          }
+        },
+        {
+          "key": "target-progress",
+          "name": "Target progress",
+          "type": "calculated",
+          "group": "targets",
+          "formula": "if([hours-target] > 0, min(100, round(100 * [hours-completed] / [hours-target], 1)), 0)",
+          "format": {
+            "style": "percent",
+            "decimals": 1,
+            "progress": true,
+            "progressMax": 100
+          }
+        },
+        {
+          "key": "focus-areas",
+          "name": "Topics to prioritise",
+          "type": "note",
+          "group": "reflection",
+          "maxLength": 1500
+        },
+        {
+          "key": "went-well",
+          "name": "What went well",
+          "type": "note",
+          "group": "reflection",
+          "maxLength": 1500
+        },
+        {
+          "key": "gaps",
+          "name": "What needs more work",
+          "type": "note",
+          "group": "reflection",
+          "maxLength": 1500
+        },
+        {
+          "key": "adjustments",
+          "name": "Adjustments for next week",
+          "type": "note",
+          "group": "reflection",
+          "maxLength": 1500
+        },
+        {
+          "key": "next-step",
+          "name": "First next step",
+          "type": "text",
+          "group": "reflection",
+          "maxLength": 160
+        }
+      ],
+      "templates": [
+        {
+          "key": "weekly-checkin",
+          "name": "Weekly check-in",
+          "title": "Weekly revision review"
+        }
+      ],
+      "reminders": [
+        {
+          "id": "weekly-check-in",
+          "name": "Weekly revision check-in",
+          "kind": "repeat",
+          "scope": "section",
+          "every": {
+            "n": 1,
+            "unit": "week"
+          },
+          "days": [
+            0
+          ],
+          "time": "18:00",
+          "title": "Review your revision week",
+          "body": "Check completed sessions, topic confidence and priorities for the coming week.",
+          "on": false
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#6f9f67",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft"
+        },
+        "header": {
+          "tagline": "Review workload, progress and priorities once a week.",
+          "banner": "stripe"
+        },
+        "summary": [
+          {
+            "label": "Weeks reviewed",
+            "calc": "count"
+          },
+          {
+            "label": "Average hours completed",
+            "calc": "avg",
+            "field": "hours-completed"
+          },
+          {
+            "label": "Average target progress",
+            "calc": "avg",
+            "field": "target-progress"
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "Week starting {week-start}",
+          "meter": "target-progress",
+          "meta": [
+            "hours-target",
+            "hours-planned",
+            "hours-completed"
+          ],
+          "footer": "{next-step}"
+        },
+        "views": [
+          "cards",
+          "table",
+          "list"
+        ],
+        "empty": "Use a weekly review to adjust the plan instead of trying to catch up on every missed session."
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "key": "new-session",
+      "name": "New revision session",
+      "icon": "calendar",
+      "act": "entry",
+      "arg": {
+        "sec": "sessions"
+      },
+      "mode": "sticky",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 86,
+      "size": "md"
+    },
+    {
+      "key": "new-topic",
+      "name": "Add a topic",
+      "icon": "book-open",
+      "act": "entry",
+      "arg": {
+        "sec": "topics"
+      },
+      "mode": "sticky",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 154,
+      "size": "md"
+    },
+    {
+      "key": "new-slot",
+      "name": "Add available time",
+      "icon": "clock",
+      "act": "entry",
+      "arg": {
+        "sec": "availability"
+      },
+      "mode": "sticky",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 222,
+      "size": "md"
+    },
+    {
+      "key": "focus-timer",
+      "name": "Focus timer",
+      "icon": "timer",
+      "act": "timer",
+      "mode": "sticky",
+      "anchor": "bl",
+      "ox": 18,
+      "oy": 18,
+      "size": "md"
+    },
+    {
+      "key": "subjects-go",
+      "name": "Add subject",
+      "icon": "graduation",
+      "act": "entry",
+      "arg": {
+        "sec": "subjects"
+      },
+      "mode": "sticky",
+      "anchor": "tr",
+      "ox": 18,
+      "oy": 72,
+      "size": "sm"
+    },
+    {
+      "key": "assessments-go",
+      "name": "Add assessment",
+      "icon": "clipboard-list",
+      "act": "entry",
+      "arg": {
+        "sec": "assessments"
+      },
+      "mode": "sticky",
+      "anchor": "tr",
+      "ox": 18,
+      "oy": 124,
+      "size": "sm"
+    }
+  ]
+}
