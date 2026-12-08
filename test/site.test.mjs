@@ -33,6 +33,13 @@ const fits = async p => assert.ok(await p.evaluate(() => document.documentElemen
   await p.waitForSelector('#dlg .sec'); assert.match(await p.innerText('#dlg'), /Study planner/); assert.ok(await p.locator('#dlg .f').count() >= 3, 'its fields are listed'); assert.ok(await p.locator('#dlg tbody tr').count() >= 1, 'and some of its entries');
   assert.match(await p.getAttribute('#dlg a:has-text("Open in OpenTick")', 'href'), new RegExp(`^https://jebbycodes\\.github\\.io/OpenTick/\\?pack=${first.code}$`));
   assert.equal(await p.getAttribute('#dlg a[download]', 'href'), first.file); assert.equal((await (await fetch(base + first.file)).text()), readFileSync(join(ROOT, first.file), 'utf8'), 'the download is the file in the repository');
+  // "Open with app" sits beside "Copy code", and is the app's own link with this code (nothing else)
+  assert.equal(await p.getAttribute('#dlg .code a:has-text("Open with app")', 'href'), `opentick://pack/${first.code}`, 'Open with app is beside the code and opens the app with it'); assert.equal(await p.locator('#dlg .code button:has-text("Copy code")').count(), 1, 'and Copy code is still there');
+  await p.evaluate(() => document.addEventListener('click', e => { if (e.target.closest && e.target.closest('a[href^="opentick:"]')) e.preventDefault(); }, true)); // (a test browser has no app to open)
+  assert.equal(await p.locator('#dlg .openhint').isVisible(), false, 'no note before it is used');
+  await p.click('#dlg .code a:has-text("Open with app")'); assert.match(await p.innerText('#dlg .openhint'), /Asking your browser to open OpenTick/);
+  await p.waitForFunction(() => /Nothing opened\?/.test(document.querySelector('#dlg .openhint').textContent), null, { timeout: 5000 }); assert.match(await p.innerText('#dlg .openhint'), /Open library links in this app/, 'when nothing seems to open it says what to try, and does not claim it failed');
+  await p.click('#dlg .code a:has-text("Open with app")'); await p.evaluate(() => window.dispatchEvent(new Event('blur'))); await p.waitForFunction(() => /If OpenTick opened/.test(document.querySelector('#dlg .openhint').textContent), null, { timeout: 5000 }); assert.match(await p.innerText('#dlg .openhint'), /Find pack/, 'if the page lost focus (the app opened) it says what to do next, still conditionally');
   await p.click('#dlg .close'); await p.waitForFunction(() => !location.hash, null, { timeout: 3000 }); assert.ok(!p.url().includes('#'), 'closing clears the link');
   const theme = index.packs.find(r => r.themes); await p.click(`.card[aria-label*="${theme.code}"]`); await p.waitForSelector('#dlg .th'); assert.equal(await p.locator('#dlg .th').count(), theme.themes, 'themes are shown as colour previews'); await p.keyboard.press('Escape');
   await ctx.close();
@@ -55,6 +62,7 @@ const fits = async p => assert.ok(await p.evaluate(() => document.documentElemen
   assert.equal(await p.locator('main img, dialog img').count(), 0, 'no library text becomes an image (the logo in the header is the page\'s own)'); await p.click('.card'); await p.waitForSelector('#dlg .sec'); await p.waitForTimeout(200);
   assert.equal(await p.locator('#dlg img, #dlg script').count(), 0, 'nothing in a pack becomes an element'); assert.equal(await p.evaluate(() => window.__pwn), undefined, 'nothing ran');
   assert.equal(await p.locator('#dlg a[href^="javascript"]').count(), 0, 'a javascript: link is never used');
+  assert.deepEqual(await p.locator('#dlg a[href^="opentick:"]').evaluateAll(as => as.map(a => a.getAttribute('href'))), ['opentick://pack/ABCD-EFGH'], 'the app link is built from the checked code only: nothing from the pack text can change it');
   assert.ok(!(await p.evaluate(() => document.querySelector('#dlg .th .pv').getAttribute('style'))).includes('evil.example'), 'a colour that is not a colour is replaced'); await ctx.close(); es.close();
 }
 
@@ -68,10 +76,11 @@ const USAGE = 'https://usage.example.test';
   await p.click('.card >> nth=0'); await p.waitForSelector('#dlg .code strong'); assert.equal(await p.locator('#dlg .used-line').count(), 0, 'nor in a pack\'s window'); assert.ok(![...hosts].some(h => h !== new URL(base).host), 'only this site is contacted: ' + [...hosts]);
   assert.ok(!/\bUsed\b/.test(await p.innerText('main')), 'the word is nowhere on the page'); await ctx.close();
 }
+// (these tests are for a service from before 1.3.0: it only has /counts, and answers 404 to the newer routes, which the page must cope with; the newer service is in site-service.test.mjs)
 const withUsage = async (counts, { status = 200, w = 1200, h = 800, raw, abort, patch } = {}) => { // a build that publishes a usage address, with that address answered by the test
   const dir = mkdtempSync(join(tmpdir(), 'packs-usage-')); const { index: ix } = await build(dir, USAGE); if (patch) { patch(ix); writeFileSync(join(dir, 'index.json'), JSON.stringify(ix)); } const srv = await serveDir(dir), url = `http://127.0.0.1:${srv.address().port}/`; // (patch: the test edits the published index, for dates and for an address a build would never publish)
   const ctx = await browser.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(), seen = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await ctx.route(USAGE + '/**', route => { seen.push({ url: route.request().url(), headers: route.request().headers() }); if (abort) return route.abort(); route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: raw !== undefined ? raw : JSON.stringify({ opentick: 'pack-usage', format: 1, updated: '2026-11-25T10:00:00Z', counts }) }); });
+  await ctx.route(USAGE + '/**', route => { seen.push({ url: route.request().url(), headers: route.request().headers() }); if (abort) return route.abort(); if (/\/v1\/(stats|ratings)$/.test(route.request().url()) && status === 200 && raw === undefined) return route.fulfill({ status: 404, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '{"error":"not found"}' }); route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: raw !== undefined ? raw : JSON.stringify({ opentick: 'pack-usage', format: 1, updated: '2026-11-25T10:00:00Z', counts }) }); });
   await p.goto(url); await p.waitForSelector('.card'); return { ctx, p, ix, srv, seen };
 };
 { // the numbers
@@ -79,13 +88,15 @@ const withUsage = async (counts, { status = 200, w = 1200, h = 800, raw, abort, 
   const by = Object.fromEntries(JSON.parse(await p.evaluate(() => JSON.stringify([...document.querySelectorAll('.card')].map(c => [c.querySelector('h2').childNodes[0].textContent.trim(), (c.querySelector('.used') || {}).textContent || ''])))));
   assert.equal(by['Study planner'], 'Used 1,245 times'); assert.equal(by['Garden journal'], 'Used 1 time', 'singular'); assert.equal(by['Home maintenance'], 'Used 2 times'); assert.equal(by['Calm themes'], '', 'a pack with a count of 0 shows nothing: not a "Used 0 times"');
   assert.ok(!(await p.innerText('main')).includes('Used 0'), 'no zero anywhere');
-  assert.equal(seen.length, 1); assert.equal(seen[0].url, USAGE + '/counts'); assert.ok(!('cookie' in seen[0].headers) && !('authorization' in seen[0].headers) && !('referer' in seen[0].headers), 'asked anonymously: no cookie, no login, no referrer');
-  assert.ok(await p.isVisible('#usage'), 'the explanation is shown'); const about = await p.innerText('#usage'); assert.match(about, /not counted/); assert.match(about, /opt-in|chose to turn on/); assert.match(about, /not a download count/); assert.match(about, /random code/);
-  assert.match(await p.getAttribute('.used', 'title'), /Downloads and adding a pack are not counted/);
+  assert.deepEqual(seen.map(x => x.url.replace(USAGE, '')).sort(), ['/counts', '/v1/ratings', '/v1/stats'], 'the newer routes are asked first and the older count is the fallback'); for (const x of seen) assert.ok(!('cookie' in x.headers) && !('authorization' in x.headers) && !('referer' in x.headers), 'asked anonymously: no cookie, no login, no referrer');
+  assert.ok(await p.isVisible('#usage'), 'the explanation is shown'); const about = await p.innerText('#usage'); assert.match(about, /never counted/); assert.match(about, /chose to turn on/); assert.match(about, /guide/); assert.match(about, /random code/);
+  assert.match(await p.getAttribute('.used', 'title'), /Downloads and adding a pack are not counted here/);
   // Most used: those with a count first, most first; the rest after them, by newest then name
   assert.equal(await p.locator('#sort option[value=used]').innerText(), 'Most used'); await p.selectOption('#sort', 'used');
   const names = (await p.locator('.card h2').allInnerTexts()).map(n => n.replace(/v\d.*$/, '').trim()); assert.deepEqual(names.slice(0, 3), ['Study planner', 'Home maintenance', 'Garden journal'], names.join(', ')); assert.equal(names.length, ix.packs.length + NB);
-  assert.equal(names[3], 'Calm themes', 'a pack with no count comes after every pack that has one');
+  // (worked out from the published index, not a fixed name: adding a pack to the library must not break this)
+  const rest = [...ix.packs.filter(r => !['study-planner', 'home-maintenance', 'garden-journal'].includes(r.id)), ...(ix.bundles || [])].sort((a, b) => (b.updated || '').localeCompare(a.updated || '') || a.name.localeCompare(b.name)).map(r => r.name);
+  assert.deepEqual(names.slice(3), rest, 'every pack with no count comes after the three that have one, newest first, then by name');
   await p.selectOption('#sort', 'name'); const byName = (await p.locator('.card h2').allInnerTexts()).map(n => n.replace(/v\d.*$/, '').trim()); assert.deepEqual(byName, [...byName].sort((a, b) => a.localeCompare(b)), 'the other sorts still work');
   // a pack's window
   const sp = ix.packs.find(r => r.id === 'study-planner'), ct = ix.packs.find(r => r.id === 'calm-themes');
@@ -96,7 +107,7 @@ const withUsage = async (counts, { status = 200, w = 1200, h = 800, raw, abort, 
 { // the service answers late, while a window is open: the window is updated
   const dir = mkdtempSync(join(tmpdir(), 'packs-usage-')); const { index: ix } = await build(dir, USAGE), srv = await serveDir(dir), url = `http://127.0.0.1:${srv.address().port}/`; let release;
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } }), p = await ctx.newPage(); p.on('pageerror', e => errs.push(String(e)));
-  await ctx.route(USAGE + '/**', async route => { await new Promise(r => { release = r; }); route.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ opentick: 'pack-usage', format: 1, counts: { 'study-planner': 7 } }) }); });
+  await ctx.route(USAGE + '/**', async route => { if (/\/v1\//.test(route.request().url())) return route.fulfill({ status: 404, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: '{}' }); await new Promise(r => { release = r; }); route.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: JSON.stringify({ opentick: 'pack-usage', format: 1, counts: { 'study-planner': 7 } }) }); });
   const sp = ix.packs.find(r => r.id === 'study-planner'); await p.goto(url + '#' + sp.code); await p.waitForSelector('#dlg[open] .used-line');
   assert.match(await p.innerText('#dlg .used-line'), /Loading usage figures/, 'while it loads: no number'); assert.equal(await p.locator('.used').count(), 0);
   await p.waitForFunction(() => !!window.__x || true); for (let i = 0; i < 50 && !release; i++) await p.waitForTimeout(50); release(); await p.waitForFunction(() => /Used 7 times/.test(document.querySelector('#dlg .used-line').textContent), null, { timeout: 5000 });
@@ -147,7 +158,7 @@ const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).ver
 { // a bundle: its own code, its packs, each one opens
   const b = bundleRow('focus-kit'), { ctx, p } = await page(1200, 800, base + '#' + b.code.toLowerCase()); await p.waitForSelector('#dlg[open] .code strong'); assert.equal(await p.innerText('#dlg .code strong'), b.code);
   await p.waitForSelector('#dlg .parts li'); assert.equal(await p.locator('#dlg .parts li').count(), b.packs.length); const text = await p.innerText('#dlg'); for (const id of b.packs) assert.ok(text.includes(byId(id).name), id + ' is named'); assert.match(text, /optional/i, 'an optional pack says so'); assert.match(text, /tick or untick/);
-  assert.match(await p.getAttribute('#dlg a:has-text("Open in OpenTick")', 'href'), new RegExp(`\\?pack=${b.code}$`)); assert.equal(await p.getAttribute('#dlg a[download]', 'href'), b.file); assert.equal(await p.locator('#dlg .used-line').count(), 0, 'nothing is counted for a bundle');
+  assert.equal(await p.getAttribute('#dlg .code a:has-text("Open with app")', 'href'), `opentick://pack/${b.code}`, 'a bundle has Open with app too: the app opens the bundle by its code'); assert.match(await p.getAttribute('#dlg a:has-text("Open in OpenTick")', 'href'), new RegExp(`\\?pack=${b.code}$`)); assert.equal(await p.getAttribute('#dlg a[download]', 'href'), b.file); assert.equal(await p.locator('#dlg .used-line').count(), 0, 'nothing is counted for a bundle');
   await p.click('#dlg .parts li:first-child button'); await p.waitForFunction(code => document.querySelector('#dlg .code strong').textContent === code, byId(b.packs[0]).code); assert.ok(p.url().endsWith('#' + byId(b.packs[0]).code), 'a pack of the bundle opens, with a link of its own'); await ctx.close();
 }
 { // an icon pack is drawn, from shapes only; the buttons and the extra fields are listed

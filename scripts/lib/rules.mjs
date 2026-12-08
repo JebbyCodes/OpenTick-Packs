@@ -150,3 +150,64 @@ export function inspectBundle(file, bytes, readBundle, packIds) {
   const row = errors.length ? null : { code: codeForBundle(id), id, file, name: b.name, version: b.version, author: b.author, description: b.description, license: b.license, packs: b.packs.map(x => x.id), tags: tags || [], size: bytes.length, sha256: sha256(bytes) };
   return { id, ok: !errors.length, errors, warnings, row, bundle: b };
 }
+
+/* What an UPDATE changes, for the person who reviews it.
+   A pull request that edits a published pack or bundle gets every check a new one gets (the whole file is read again and judged by the same rules above) and, because
+   people already have the old version, a comparison with it: the things that decide whether installed copies keep working, and the things that ask more of the person.
+   oldPack / newPack: OpenTick's reading of the two files (what parse(...).pack gives). -> { warnings }   (nothing here stops a pull request: a reviewer decides) */
+const byKey = (list, k = 'key') => new Map((Array.isArray(list) ? list : []).filter(x => x && x[k] !== undefined).map(x => [x[k], x]));
+const names = (ids, max = 6) => ids.slice(0, max).map(x => `“${x}”`).join(', ') + (ids.length > max ? ` and ${ids.length - max} more` : '');
+const hostsIn = v => { const out = new Set(); for (const s of allStrings(v)) for (const m of s.match(/https?:\/\/[^\s"'<>)\]]+/gi) || []) { try { out.add(new URL(m).hostname.toLowerCase()); } catch (e) { /* not an address */ } } return out; };
+const capMap = p => { const m = new Map(); for (const s of (p.permissions && p.permissions.sections) || []) for (const c of s.capabilities || []) m.set(`${s.id}.${c.id}`, c); return m; };
+// is scope b wider than scope a? (a field it did not name, or records widened from "made by the pack" to "linked to it")
+function wider(a, b) {
+  a = a || {}; b = b || {};
+  if (Array.isArray(b.fields) && b.fields.some(f => !(a.fields || []).includes(f))) return true;
+  if (b.records && b.records !== a.records && !(b.records === 'pack-created' && a.records === 'pack-linked')) return true;
+  return false;
+}
+export function inspectUpdate(oldP, newP, kind = 'pack') {
+  const warnings = [], w = m => warnings.push(m), was = `version ${oldP.version}`;
+  if (kind === 'bundle') {
+    const o = byKey(oldP.packs, 'id'), n = byKey(newP.packs, 'id');
+    const gone = [...o.keys()].filter(id => !n.has(id)), added = [...n.keys()].filter(id => !o.has(id));
+    if (gone.length) w(`Compared with ${was}: it no longer lists ${names(gone)}. People who already added the bundle keep those packs.`);
+    if (added.length) w(`Compared with ${was}: it now also lists ${names(added)}. Check that each is worth suggesting to everyone who opens this bundle.`);
+    return { warnings };
+  }
+  // sections: the key is what ties an installed section to the pack, so a removed (or renamed) key means installed copies keep an orphan and get a second section
+  const os = byKey(oldP.sections), ns = byKey(newP.sections);
+  const goneS = [...os.keys()].filter(k => !ns.has(k)), addedS = [...ns.keys()].filter(k => !os.has(k));
+  if (goneS.length) w(`Compared with ${was}: the section${goneS.length > 1 ? 's' : ''} ${names(goneS)} ${goneS.length > 1 ? 'are' : 'is'} gone. People who installed it keep ${goneS.length > 1 ? 'them' : 'it'} but ${goneS.length > 1 ? 'they' : 'it'} will not be updated${addedS.length ? '; if a key was only renamed (' + names(addedS) + '), installed copies get a second section instead of an update. Keep the old key.' : '.'}`);
+  const fieldChanges = (label, oldFields, newFields) => {
+    const of = byKey(oldFields), nf = byKey(newFields), lost = [...of.keys()].filter(k => !nf.has(k));
+    if (lost.length) w(`Compared with ${was}: ${label} no longer has the field${lost.length > 1 ? 's' : ''} ${names(lost)}. People who already have the pack keep the field, and what they typed in it, as their own; new installs do not get it.`);
+    for (const [k, f] of nf) { const g = of.get(k); if (!g) continue;
+      if (g.type !== f.type) w(`Compared with ${was}: in ${label} the field “${k}” changed from ${g.type} to ${f.type}; values people already entered may not fit.`);
+      else if (Array.isArray(g.opts) && Array.isArray(f.opts)) { const dropped = g.opts.filter(x => !f.opts.includes(x)); if (dropped.length) w(`Compared with ${was}: in ${label} the field “${k}” no longer offers ${names(dropped)}; entries that use ${dropped.length > 1 ? 'them' : 'it'} keep the old text.`); } }
+  };
+  for (const [k, s] of ns) { const o = os.get(k); if (o) fieldChanges(`the section “${k}”`, o.fields, s.fields); }
+  const ox = byKey(oldP.extends, 'key'), nx = byKey(newP.extends, 'key'); // task and note fields
+  const goneX = [...ox.keys()].filter(k => !nx.has(k)); if (goneX.length) w(`Compared with ${was}: the task or note field group${goneX.length > 1 ? 's' : ''} ${names(goneX)} ${goneX.length > 1 ? 'are' : 'is'} gone.`);
+  for (const [k, x] of nx) { const o = ox.get(k); if (o) fieldChanges(`the field group “${k}”`, o.fields, x.fields); }
+  for (const [what, a, b] of [['theme', oldP.themes, newP.themes], ['icon set', oldP.icons, newP.icons], ['button', oldP.buttons, newP.buttons]]) {
+    const key = what === 'theme' ? 'name' : 'key', o = byKey(a, key), n = byKey(b, key), lost = [...o.keys()].filter(k => !n.has(k));
+    if (lost.length) w(`Compared with ${was}: the ${what}${lost.length > 1 ? 's' : ''} ${names(lost)} ${lost.length > 1 ? 'are' : 'is'} not in this version any more; the update screen tells people so.`);
+  }
+  // what the pack can DO: a new action, and anything it now asks the person to allow (OpenTick asks again for these; it never applies them quietly)
+  const ops = p => new Set((p.sections || []).flatMap(s => (s.actions || []).map(a => a.op)).filter(Boolean)), oo = ops(oldP), newOps = [...ops(newP)].filter(x => !oo.has(x));
+  if (newOps.length) w(`Compared with ${was}: it adds the action${newOps.length > 1 ? 's' : ''} ${names(newOps)}.`);
+  const oc = capMap(oldP), nc = capMap(newP), newCaps = [], widerCaps = [];
+  for (const [k, c] of nc) { const o = oc.get(k); if (!o) newCaps.push(c.required ? k + ' (required)' : k); else if (wider(o.scope, c.scope)) widerCaps.push(k); }
+  if (newCaps.length) w(`Compared with ${was}: it asks for NEW permission${newCaps.length > 1 ? 's' : ''}: ${names(newCaps, 8)}. OpenTick will ask people before an update that wants more, and never applies it quietly; check that each permission is explained to the person in its “reason”.`);
+  if (widerCaps.length) w(`Compared with ${was}: it asks for a WIDER scope on ${names(widerCaps, 8)} (more fields, or more records). OpenTick asks again; check that it is needed.`);
+  const goneCaps = [...oc.keys()].filter(k => !nc.has(k)); if (goneCaps.length) w(`Compared with ${was}: it no longer asks for ${names(goneCaps, 8)}.`);
+  const osl = byKey(oldP.permissions && oldP.permissions.slots, 'id'), nsl = byKey(newP.permissions && newP.permissions.slots, 'id');
+  const slotsGone = [...osl.keys()].filter(k => !nsl.has(k)), slotsNew = [...nsl.keys()].filter(k => !osl.has(k));
+  if (slotsNew.length) w(`Compared with ${was}: it adds the slot${slotsNew.length > 1 ? 's' : ''} ${names(slotsNew)} (the person picks which section each one means).`);
+  if (slotsGone.length) w(`Compared with ${was}: the slot${slotsGone.length > 1 ? 's' : ''} ${names(slotsGone)} ${slotsGone.length > 1 ? 'are' : 'is'} gone. Nothing in the pack may still point at ${slotsGone.length > 1 ? 'them' : 'it'}; OpenTick refuses a reference field aimed at a slot the pack does not declare.`);
+  // links, licence, size
+  const oh = hostsIn(oldP.sections), newHosts = [...hostsIn(newP.sections)].filter(h => !oh.has(h)); if (newHosts.length) w(`Compared with ${was}: it now links to ${newHosts.slice(0, 6).join(', ')}${newHosts.length > 6 ? ' and more' : ''}, which the old version did not. The reviewer will look at where they lead.`);
+  if (oldP.license !== newP.license) w(`The licence changed from ${oldP.license} to ${newP.license}. People who already have the old version keep the old terms.`);
+  return { warnings };
+}

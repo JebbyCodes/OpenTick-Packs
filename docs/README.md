@@ -15,6 +15,7 @@ This is the complete reference. Nothing here needs code: a pack is *data*. OpenT
 | `buttons` | Round quick buttons that add a task, start a note, add an entry, start the timer or open a section. | [Buttons](buttons.md) |
 | `icons` | Icon sets in SVG that redraw the app's icons and add new ones for the pickers. | [Icons](icons.md) |
 | `permissions` | What the pack may do with Tasks, Notes, reminders and so on, asked for one at a time. | [Permissions](permissions.md) |
+| `reference` fields, `slots` | Entries that point at other entries, at built-in records, or at a section the person chooses (format 4). | [Format 4](format-4.md) |
 | a bundle | A list of packs, installed with one code, each part optional if you like. | [Bundles](bundles.md) |
 
 A pack can hold several of these at once. A study pack might bring a section, a theme and a button, all in one file.
@@ -50,6 +51,7 @@ Every part is optional, but a pack must hold at least one thing. See [The pack f
 3. Pick the page for the part you want to build.
 4. **[Updates](updates.md)** explains how a new version of a pack replaces the old one without losing what people have typed.
 5. **[Publishing](publishing.md)** covers the library, the automatic checks, the licences and the review.
+6. **[The library service](service.md)** says what the download and install numbers, ratings, sign-in and problem reports are, what they keep and what they cannot know.
 
 ## Ideas that keep a pack good
 

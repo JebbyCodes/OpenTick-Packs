@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadApp } from './lib/app.mjs';
-import { inspectPack, inspectBundle, cmpVersion } from './lib/rules.mjs';
+import { inspectPack, inspectBundle, inspectUpdate, cmpVersion } from './lib/rules.mjs';
 import { compileAll } from './icons-compile.mjs';
 
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
@@ -78,6 +78,11 @@ export async function run(argv = process.argv.slice(2)) {
         let ov = ''; try { ov = JSON.parse(old).version || ''; } catch (e) { /* the old file was broken; nothing to compare */ }
         const nv = mine ? mine.version : ''; // (a file that failed to read has no version to compare; its errors are already listed)
         if (mine && ov && cmpVersion(nv, ov) <= 0) { p.errors.push(`This ${kind} is already published as version ${ov}. Raise "version" (to ${ov.replace(/(\d+)$/, n => +n + 1)}, for example) so people who have it can tell the new one apart.`); p.ok = false; }
+        // the same file, read the way the app reads it, against the version people already have: what installed copies lose, and what is newly asked of them
+        try {
+          const before = kind === 'pack' ? app.parse(old).pack : app.bundle(JSON.parse(old)).bundle;
+          if (mine) for (const t of inspectUpdate(before, mine, kind).warnings) p.warnings.push(t);
+        } catch (e) { /* the old file cannot be read by this OpenTick any more: nothing to compare */ }
         try { const oa = JSON.parse(old).author; if (mine && oa && oa !== mine.author) p.warnings.push(`The author changed from “${mdText(oa)}” to “${mdText(mine.author)}”.`); } catch (e) { /* as above */ }
       }
     }

@@ -1,4 +1,5 @@
-# The OpenTick pack usage service: one small Cloudflare Worker and one D1 database. See README.md in this folder for the steps and what it keeps.
+# The OpenTick library service: one small Cloudflare Worker and one D1 database. It holds the opt-in usage counts (README.md), and the download and install counters,
+# optional sign-in by device pairing, ratings and reviews, and issue reports (../docs/service.md). The steps and what it keeps are in those two files.
 # Nothing here is deployed by this repository's workflows: the maintainer does it once (the Cloudflare free plan is enough).
 name = "opentick-usage"
 main = "worker.mjs"
@@ -11,6 +12,15 @@ INDEX_URL = "https://jebbycodes.github.io/OpenTick-Packs/index.json"
 MAX_PER_PACK_HOUR = "200"
 # the `seen` rows older than this are deleted every night; the totals stay
 PRUNE_DAYS = "60"
+# the websites that may read signed-in answers (comma separated, exact origins, no path). Anyone may read the public numbers; only these may use a sign-in session from a browser.
+SITE_ORIGINS = "https://jebbycodes.github.io"
+# where issue reports are created (a fork sets its own: owner/name)
+GITHUB_REPO = "JebbyCodes/OpenTick-Packs"
+
+# Three SECRETS are set with `npx wrangler secret put NAME` and are never written in this file or in the repository:
+#   SESSION_PEPPER  any long random string; salts the hashes that stand in for addresses. Change it and every rate limit and "counted today" starts over.
+#   MOD_TOKEN       a long random string; the moderator's password for /v1/admin/*
+#   GITHUB_TOKEN    a fine-grained token for this one repository with only "Issues: read and write"; without it reports are kept and sent later
 
 [[d1_databases]]
 binding = "DB"

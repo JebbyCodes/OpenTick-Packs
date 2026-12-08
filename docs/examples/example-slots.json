@@ -1,0 +1,49 @@
+{
+  "opentick": "pack",
+  "format": 4,
+  "id": "example-film-reviews",
+  "name": "Example: film reviews",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A small, complete example of a slot: reviews that point at films kept in whichever section the person chooses.",
+  "requires": { "app": "0.10.1" },
+  "tags": ["example"],
+  "sections": [
+    {
+      "name": "Reviews",
+      "icon": "star",
+      "title": "Review",
+      "fields": [
+        { "key": "stars", "name": "Stars", "type": "rating" },
+        { "key": "film", "name": "Film", "type": "reference", "ref": { "to": "slot:films" } }
+      ],
+      "actions": [
+        { "id": "pick-film", "name": "Link a film", "icon": "link", "op": "link_record", "target": "slot:films" }
+      ],
+      "related": [
+        { "target": "slot:films", "fields": ["title"], "title": "Films" }
+      ],
+      "entries": [
+        { "key": "first-review", "title": "Loved the ending", "vals": { "stars": 5 } }
+      ]
+    }
+  ],
+  "permissions": {
+    "slots": [
+      { "id": "films", "name": "Where you keep your films", "reason": "So a review can point at a film. You choose the section; the pack never picks one.", "accepts": "any", "required": false }
+    ],
+    "sections": [
+      {
+        "id": "slot:films",
+        "reason": "To find a film by its title and link a review to it.",
+        "capabilities": [
+          { "id": "search_records", "scope": { "fields": ["title"] }, "required": false, "reason": "Look a film up by its title." },
+          { "id": "link_records", "required": false, "reason": "Connect a review to the film you pick." },
+          { "id": "view_record_summary", "scope": { "fields": ["title"] }, "required": false, "reason": "Show the title of the linked film." },
+          { "id": "view_relationships", "required": false, "reason": "Know which films are linked to which review." }
+        ]
+      }
+    ]
+  }
+}

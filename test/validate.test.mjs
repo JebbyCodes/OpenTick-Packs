@@ -17,6 +17,40 @@ edit('study-planner', p => { p.version = next; });
 edit('study-planner', p => { p.version = '0.9.0'; }); { const r = run('--base', 'HEAD'); assert.equal(r.status, 1); assert.match(r.md, new RegExp(`already published as version ${esc(cur)}`)); }
 edit('study-planner', p => { p.version = next; p.author = 'Someone Else'; }); { const r = run('--base', 'HEAD'); assert.equal(r.status, 0); assert.match(r.md, /author changed from “OpenTick” to “Someone Else”/); }
 sb.reset();
+// an UPDATE is judged by every rule a new pack is (the whole file is read again) AND compared with the version people already have
+{ const sp = sb.json('packs/study-planner.json'), sec = sp.sections[0], keep = sec.fields.slice(1), lost = sec.fields[0].key;
+  edit('study-planner', p => { p.version = next; p.sections[0].fields = keep; for (const e of p.sections[0].entries) delete e.vals[lost]; });
+  const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out + ' (an update that loses a field is for the reviewer to judge, it does not fail)');
+  assert.match(r.md, new RegExp(`Compared with version ${esc(cur)}: in the section “[^”]+” no longer has the field “${lost}”|Compared with version ${esc(cur)}: the section “[^”]+” no longer has the field “${lost}”`), r.md);
+  sb.reset();
+  edit('study-planner', p => { p.version = next; const f = p.sections[0].fields.find(x => x.key === 'res'); f.type = 'text'; delete f.opts; });
+  { const r2 = run('--base', 'HEAD'); assert.match(r2.md, /Compared with version [^:]+: in the section “[^”]+” the field “[^”]+” changed from \w+ to \w+/, r2.md); }
+  sb.reset();
+  edit('study-planner', p => { p.version = next; p.sections[0].name = p.sections[0].name + ' and more'; });
+  { const r3 = run('--base', 'HEAD'); assert.match(r3.md, /the section “[^”]+” is gone/, r3.md); assert.match(r3.md, /installed copies get a second section instead of an update\. Keep the old key/, 'a rename is recognised and explained'); }
+  sb.reset(); }
+// permissions and links added by an update (reading-tracker asks for some already)
+{ const rv = sb.json('packs/reading-tracker.json').version, rn = rv.replace(/(\d+)$/, n => +n + 1);
+  edit('reading-tracker', p => { p.version = rn; p.permissions.sections.push({ id: 'habits', reason: 'To count reading days.', capabilities: [{ id: 'read_statistics', required: true }] }); p.sections[0].entries[0].title = p.sections[0].entries[0].title + ' (see https://example.org/book)'; });
+  const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out);
+  assert.match(r.md, /asks for NEW permission: “habits\.read\\?_statistics \(required\)”\. OpenTick will ask people before an update that wants more/, r.md);
+  assert.match(r.md, /now links to example\.org, which the old version did not/, r.md);
+  sb.reset();
+  edit('reading-tracker', p => { p.version = rn; const c = p.permissions.sections.find(s => s.id === 'tasks').capabilities.find(x => x.id === 'search_records'); c.scope = { fields: ['title', 'tags'] }; });
+  { const r2 = run('--base', 'HEAD'); assert.match(r2.md, /asks for a WIDER scope on “tasks\.search\\?_records”/, r2.md); }
+  sb.reset();
+  edit('reading-tracker', p => { p.version = rn; p.permissions.sections = p.permissions.sections.filter(s => s.id !== 'tasks'); });
+  { const r3 = run('--base', 'HEAD'); assert.match(r3.md, /it no longer asks for “tasks\./, 'taking permissions away is noted too'); }
+  sb.reset(); }
+// a pack that is NEW has nothing to be compared with; and an unchanged update (only the version) says nothing about changes
+{ const p = sb.json('packs/garden-journal.json'); p.id = 'brand-new-one'; p.name = 'Brand new one'; sb.write('packs/brand-new-one.json', JSON.stringify(p, null, 2) + '\n'); const r = run('--base', 'HEAD', '--strict-scope'); assert.equal(r.status, 0, r.out); assert.ok(!/Compared with version/.test(r.md), 'nothing to compare a new pack with'); sb.reset();
+  edit('study-planner', q => { q.version = next; }); const r2 = run('--base', 'HEAD'); assert.equal(r2.status, 0, r2.out); assert.ok(!/Compared with version/.test(r2.md), 'a version-only update has no differences to report'); sb.reset(); }
+// a bundle update: packs dropped or added are for the reviewer
+{ const bj = sb.json('bundles/focus-kit.json'), bv = bj.version.replace(/(\d+)$/, n => +n + 1), others = sb.json ? ['calm-themes', 'study-planner', 'garden-journal', 'quick-capture'].filter(id => !bj.packs.some(x => x.id === id)) : [];
+  sb.write('bundles/focus-kit.json', JSON.stringify({ ...bj, version: bv, packs: [...bj.packs, { id: others[0], note: 'Goes well with the rest.' }] }, null, 2) + '\n');
+  const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.match(r.md, new RegExp(`Compared with version ${esc(bj.version)}: it now also lists “${others[0]}”`), r.md); sb.reset();
+  sb.write('bundles/focus-kit.json', JSON.stringify({ ...bj, version: bv, packs: bj.packs.slice(1) }, null, 2) + '\n'); const r2 = run('--base', 'HEAD');
+  if (bj.packs.length > 2) { assert.equal(r2.status, 0, r2.out); assert.match(r2.md, /it no longer lists/, r2.md); } sb.reset(); }
 // a new pack gets its code before it is merged; its words are shown as text
 { const p = sb.json('packs/garden-journal.json'); p.id = 'my-new-pack'; p.name = 'My new pack'; sb.write('packs/my-new-pack.json', JSON.stringify(p, null, 2) + '\n');
   const r = run('--base', 'HEAD', '--strict-scope'); assert.equal(r.status, 0, r.out); assert.match(r.md, /`my-new-pack` \| `[0-9A-Z]{4}-[0-9A-Z]{4}`/); assert.deepEqual(r.json.perfTargets, ['my-new-pack']); assert.match(r.md, /code.*what people type into OpenTick/); sb.git('add', '-A'); sb.git('commit', '-qm', 'new'); }
@@ -63,4 +97,4 @@ sb.write('sources/soft-icons/notes.txt', 'x'); { const r = run('--base', 'HEAD',
 // OpenTick's source missing: a plain message, not a crash
 { const r = sb.nodeEnv({ OPENTICK_DIR: join(sb.dir, 'no-such-opentick') }, 'validate.mjs'); assert.equal(r.status, 2); assert.match(r.out, /OpenTick's source was not found/); assert.ok(!/at file:|\n\s+at /.test(r.out), 'a plain message, not a stack trace'); }
 sb.done();
-console.log('validate tests passed (version bump, author change, new pack code, escaping, scope, deletions, broken files, bundles, OpenTick missing)');
+console.log('validate tests passed (version bump, author change, update comparison, new pack code, escaping, scope, deletions, broken files, bundles, OpenTick missing)');

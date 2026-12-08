@@ -24,17 +24,19 @@
   const store = v => { try { localStorage.setItem(KEY, v); } catch (e) { /* private window: it simply is not remembered */ } };
   const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let on = stored() !== 'off';
+  const low = () => root.classList.contains('low'); // low-resource mode (theme.js): no animated background, whatever the button says
   function paint() {
     let el = document.getElementById('bgfx');
-    if (!on) { if (el) el.remove(); root.classList.remove('bgfx', 'bgfx-still', 'bgfx-light'); }
+    if (!on || low()) { if (el) el.remove(); root.classList.remove('bgfx', 'bgfx-still', 'bgfx-light'); }
     else {
       if (!el) { el = document.createElement('div'); el.id = 'bgfx'; el.className = 'bgfx-l'; el.setAttribute('aria-hidden', 'true'); el.dataset.style = 'accent'; el.dataset.shape = 'blobs'; el.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; el.style.setProperty('--bgfx-o', '0.60'); el.style.setProperty('--bgfx-sp', '1'); document.body.insertBefore(el, document.body.firstChild); }
       const cs = getComputedStyle(root), g = n => cs.getPropertyValue(n).trim(), bg = rgb(g('--bg'));
       el.style.setProperty('--amax', String(amax({ bg: g('--bg'), text: g('--text'), muted: g('--muted'), acc: g('--acc') })));
       root.classList.add('bgfx'); root.classList.toggle('bgfx-light', !!bg && lum(bg) > 0.35); root.classList.toggle('bgfx-still', reduced());
     }
-    for (const b of document.querySelectorAll('[data-bgtoggle]')) { b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Animated background: on' : 'Animated background: off'; }
+    for (const b of document.querySelectorAll('[data-bgtoggle]')) { b.setAttribute('aria-pressed', String(on)); b.textContent = low() ? 'Animated background: off (low-resource mode)' : on ? 'Animated background: on' : 'Animated background: off'; }
   }
+  document.addEventListener('opentick-look', paint); // (a theme or low-resource choice: the colours the shapes must stay readable on may have changed)
   document.addEventListener('visibilitychange', () => root.classList.toggle('bgfx-paused', document.hidden)); // no animation work while nobody can see it
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-bgtoggle]'); if (!b) return; on = !on; store(on ? 'on' : 'off'); paint(); });
   for (const q of ['(prefers-reduced-motion: reduce)', '(prefers-color-scheme: dark)']) { try { const mq = window.matchMedia(q); (mq.addEventListener ? mq.addEventListener.bind(mq, 'change') : mq.addListener.bind(mq))(paint); } catch (e) { /* no matchMedia */ } }

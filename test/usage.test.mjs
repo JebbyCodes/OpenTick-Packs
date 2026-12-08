@@ -84,7 +84,9 @@ resetState();
   await post(e, { pack: 'study-planner', token: tok(1) }, { headers: { 'cf-connecting-ip': '203.0.113.7', 'user-agent': 'Mozilla/5.0 (X11)', cookie: 'a=b', referer: 'https://x.example/' } });
   assert.deepEqual(seenKeys, ['203.0.113.7'], 'the address goes to Cloudflare\'s limiter only');
   const everything = JSON.stringify([e.DB.rows('seen'), e.DB.rows('counts'), e.DB.log]); for (const secret of ['203.0.113.7', 'Mozilla', 'a=b', 'x.example']) assert.ok(!everything.includes(secret), 'no statement or row carries ' + secret);
-  const tables = e.DB.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(r => r.name).sort(); assert.deepEqual(tables, ['counts', 'seen'], 'the schema has no other table');
+  const tables = e.DB.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map(r => r.name).sort();
+  assert.deepEqual(tables, ['accounts', 'counts', 'devices', 'dl_seen', 'inst_seen', 'installed', 'issue_queue', 'issue_seen', 'nonces', 'pairings', 'private_reports', 'reports', 'reviews', 'rl', 'seen', 'sessions', 'stats'], 'the schema holds exactly the reviewed tables (the library service ones are checked in service.test.mjs); a new table has to be added here on purpose');
+  for (const t of tables.filter(t => !['counts', 'seen'].includes(t))) assert.deepEqual(e.DB.rows(t), [], `the older counting route wrote nothing to ${t}`);
   const cols = t => e.DB.db.prepare(`PRAGMA table_info(${t})`).all().map(r => r.name); assert.deepEqual(cols('counts'), ['pack', 'n']); assert.deepEqual(cols('seen'), ['pack', 'h', 'hr']);
 }
 

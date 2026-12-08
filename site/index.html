@@ -13,6 +13,7 @@
 <meta name="application-name" content="OpenTick Packs">
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,17 +23,22 @@
   <section class="hero">
     <h1>Sections, themes, icons and more for OpenTick, made by people like you</h1>
     <p class="lead">A <b>pack</b> is a small file that adds a ready-made section (a reading list, a plant journal, a study planner…), a theme, an icon set, extra fields for your tasks or quick buttons to your OpenTick. A <b>bundle</b> is a few packs that belong together. Every pack and bundle has a <b>code</b>.</p>
+    <div id="steps-box">
     <ol class="steps">
       <li><span>1</span><div><b>Find a pack</b><small>Search below, or browse.</small></div></li>
       <li><span>2</span><div><b>Copy its code</b><small>Like <code>K7QM-3XRD</code>.</small></div></li>
       <li><span>3</span><div><b>Type it into OpenTick</b><small>Settings → Sections &amp; packs → Pack library.</small></div></li>
     </ol>
+    <p class="hero-sub"><button type="button" class="linkbtn" id="hidesteps">I know what I’m doing: hide these steps</button></p>
+    </div>
+    <p class="hero-sub" id="steps-back" hidden>Steps hidden. <button type="button" class="linkbtn" id="showsteps">Show the 3 steps again</button></p>
   </section>
 
   <section class="tools" aria-label="Find a pack">
     <label class="search"><span class="sr">Search packs</span><input id="q" type="search" placeholder="Search by name, topic, author or code" autocomplete="off"></label>
     <div class="row">
       <div class="chips" id="kinds" role="group" aria-label="Kind"></div>
+      <button type="button" class="btn" id="acct" hidden>Sign in</button>
       <label class="sort"><span>Sort</span><select id="sort"><option value="new">Newest</option><option value="name">Name</option><option value="size">Most to start with</option></select></label>
     </div>
     <div class="chips" id="tags" role="group" aria-label="Topics"></div>
@@ -41,11 +47,12 @@
   <p id="status" class="status" role="status">Loading the library…</p>
   <p id="usage-status" class="status bad" role="status" hidden></p>
   <ul id="grid" class="grid"></ul>
+  <p id="more" class="more" hidden><button type="button" class="btn" id="morebtn">Show more</button></p>
 
   <section id="usage" class="about-used" aria-labelledby="usage-h" hidden>
-    <h2 id="usage-h">About the “Used” numbers</h2>
-    <p>They come from people who chose to turn on <b>usage counts</b> in OpenTick; it is off unless you turn it on. A pack is counted once per device, the first time it is really used (saving or ticking off an entry, running an action, or picking one of its themes). <b>Downloading a pack or adding it is not counted</b>, so this is not a download count, and because it is opt-in the real number of people using a pack is higher.</p>
-    <p>Only the pack’s id and a random code are sent. Nothing from your entries, no name, no account, no device identifier. <a href="https://github.com/JebbyCodes/OpenTick-Packs/blob/main/usage/README.md" rel="noopener">How it works</a></p>
+    <h2 id="usage-h">About the numbers</h2>
+    <p><b>Downloads</b> is how many people pressed <i>Download the file</i>, once per visitor per day. <b>Installs</b> and <b>Used</b> come only from people who chose to turn on <b>pack usage counts</b> in OpenTick (it is off unless you turn it on), so the real number of people using a pack is higher. A pack added from a file is never counted, and neither is opening a page or browsing the library.</p>
+    <p><b>Stars</b> are the plain average of the ratings people left, with how many there were. Anyone can send requests of their own, so none of these numbers is proof of anything: treat them as a guide. Only a pack’s id and a random code are sent for a count: nothing from your entries, no name, no account and no device identifier. <a href="docs/service.html">What the service does and keeps</a></p>
   </section>
 
   <section class="share">
@@ -57,7 +64,10 @@
 {{footer}}
 
 <dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
+<dialog id="dlg2" aria-labelledby="dlg2-title"><div id="dlg2-body"></div></dialog>
 <noscript><p class="wrap">This page needs JavaScript to list the packs. You can also browse the <a href="https://github.com/JebbyCodes/OpenTick-Packs/tree/main/packs">packs folder</a> on GitHub.</p></noscript>
+<script src="service.js"></script>
+<script src="community.js"></script>
 <script src="app.js"></script>
 <script src="bg.js" defer></script>
 </body>

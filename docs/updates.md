@@ -24,6 +24,10 @@ Before anything is changed the update screen lists, in plain words, what is new,
 
 Removing a field from a pack is safe: people keep it, and what they typed in it.
 
+### What the library's check tells the reviewer about an update
+
+A pull request that changes a published pack or bundle gets **every check a new one gets** (the whole file is read again by OpenTick and judged by the same rules) **and** is compared with the version that is published. The comment on the pull request lists, under *For the reviewer*, what installed copies are affected by: a section, field, theme, icon set or button that is no longer there; a section whose key changed (installed copies would get a second section instead of an update: keep the old key); a field whose type changed; a new action; a **new or wider permission**; a new slot; a new link; a changed licence; and, for a bundle, packs added or dropped. None of these stops the pull request (a reviewer decides), but a version that is not raised does.
+
 ## When the versions do not match
 
 A version is **never an error**. The person always gets to continue:

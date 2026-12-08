@@ -3,6 +3,10 @@
    Everything from the library is shown as text (never as HTML), links are checked before they are used, and colours are checked before
    they are put in a style, and a drawing is rebuilt shape by shape from an allow-list (never inserted as it came), so a pack can not change this page.
 
+   The library service (service.js, community.js, docs/service.md): when index.json names one, the cards show downloads, installs, "Used" and stars, the list can be sorted by
+   them, a pack's window shows its ratings and reviews and a report button, and an optional sign-in (by pairing a device with OpenTick) lets a person rate and see which packs they
+   already have. Every number is checked, shown only when the service really answered, and never invented. Without a service none of this appears and the page works as before.
+
    Usage figures ("Used 1,245 times"): shown ONLY when the library publishes the address of its usage service (index.json: "usage") and that service answers with
    real numbers. The figures are the opt-in, anonymous count of packs that were really used in OpenTick, never downloads. When there is no service, or it cannot be
    reached, no number is shown at all (never a made-up zero), and "Most used" is not offered. A pack the service has no count for shows nothing on its card and
@@ -22,14 +26,18 @@
   const colour = v => (typeof v === 'string' && /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%/a-z-]{3,40}\))$/i.test(v.trim()) ? v.trim() : '');
   const httpUrl = v => (typeof v === 'string' && /^https?:\/\/[^\s<>"']+$/i.test(v) ? v : '');
   // usage: '' (the library has no usage service), counts: null until the service has answered, then { <pack id>: <times used, 1 or more> }; down: it was asked and did not answer well
-  const state = { packs: [], q: '', kind: 'all', tag: '', sort: 'new', usage: '', counts: null, down: false, library: '' };
-  const usageUrl = v => { // the same rule as OpenTick's and the build's: https, no login, no query, no fragment
-    if (typeof v !== 'string' || v.length > 200) return ''; let x; try { x = new URL(v); } catch (e) { return ''; }
-    return x.protocol !== 'https:' || x.username || x.password || x.search || x.hash || !x.hostname.includes('.') ? '' : (x.origin + x.pathname).replace(/\/+$/, '');
-  };
+  // stats: { packs: { id: { downloads, installs, uses } }, bundles: {…} } or null; ratings: { packs: { id: { average, count } }, bundles } or null; svc: the checked client; com: ratings, sign-in and reports; me: who is signed in
+  const state = { packs: [], q: '', kind: 'all', tag: '', sort: 'new', usage: '', counts: null, down: false, library: '', svc: null, com: null, stats: null, ratings: null, me: null, shown: 24 };
+  const usageUrl = OTService.address; // the same rule as OpenTick's and the build's: https, no login, no query, no fragment
+  const PAGE = 24, low = () => !!(window.OTLook && window.OTLook.low);
   const NUM = new Intl.NumberFormat('en-US'), used = p => (p.kind !== 'bundle' && state.counts && state.counts[p.id]) || 0; // (a bundle is only a list: nothing is counted for it, even when a pack has the same id)
+  const statOf = p => (state.stats && (p.kind === 'bundle' ? state.stats.bundles : state.stats.packs)[p.id]) || null, dl = p => (statOf(p) ? statOf(p).downloads : 0), ins = p => (statOf(p) ? statOf(p).installs : 0);
+  const rate = p => (state.ratings && (p.kind === 'bundle' ? state.ratings.bundles : state.ratings.packs)[p.id]) || null;
+  const damped = p => { const r = rate(p); return r ? (r.average * r.count + 3.5 * 2) / (r.count + 2) : 0; }; // "Top rated": a pack with one 5-star review does not outrank one with fifty 4.8s
+  const dlText = n => `${NUM.format(n)} ${n === 1 ? 'download' : 'downloads'}`, insText = n => `${NUM.format(n)} ${n === 1 ? 'install' : 'installs'}`;
+  const DL_TIP = 'How many people pressed Download the file, once per visitor per day. A guide, not proof.', INS_TIP = 'Counted from people who turned on pack usage counts in OpenTick, when a pack from the library was added. The real number is higher.', RATE_TIP = 'The plain average of the ratings people left, and how many there were.';
   const usedText = n => `Used ${NUM.format(n)} ${n === 1 ? 'time' : 'times'}`;
-  const USED_TIP = 'Counted from people who turned on usage counts in OpenTick, once per device, when they really used the pack. Downloads and adding a pack are not counted, so the real number is higher.';
+  const USED_TIP = 'Counted from people who turned on usage counts in OpenTick, once per device, when they really used the pack. Downloads and adding a pack are not counted here, so the real number is higher.';
   const ICONS = {
     layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
     package: '<path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
@@ -74,7 +82,10 @@
     return words.every(w => hay.includes(w.replace(/-/g, ' ')));
   };
   const order = { new: (a, b) => (b.updated || '').localeCompare(a.updated || '') || a.name.localeCompare(b.name), name: (a, b) => a.name.localeCompare(b.name), size: (a, b) => b.entries - a.entries || a.name.localeCompare(b.name),
-    used: (a, b) => used(b) - used(a) || (b.updated || '').localeCompare(a.updated || '') || a.name.localeCompare(b.name) }; // (packs with no count come after the ones that have one)
+    used: (a, b) => used(b) - used(a) || (b.updated || '').localeCompare(a.updated || '') || a.name.localeCompare(b.name), // (packs with no count come after the ones that have one)
+    installs: (a, b) => ins(b) - ins(a) || dl(b) - dl(a) || (b.updated || '').localeCompare(a.updated || '') || a.name.localeCompare(b.name),
+    downloads: (a, b) => dl(b) - dl(a) || ins(b) - ins(a) || (b.updated || '').localeCompare(a.updated || '') || a.name.localeCompare(b.name),
+    rated: (a, b) => damped(b) - damped(a) || (rate(b) ? rate(b).count : 0) - (rate(a) ? rate(a).count : 0) || a.name.localeCompare(b.name) };
 
   function copy(text, button) {
     const done = () => { const old = button.textContent; button.textContent = 'Copied'; setTimeout(() => { button.textContent = old; }, 1400); };
@@ -82,61 +93,100 @@
     else prompt('Copy this code:', text);
   }
 
-  function chips() {
-    const kinds = $('#kinds'); kinds.replaceChildren(...KINDS.filter(([k]) => k === 'all' || state.packs.some(p => (k === 'bundles' ? p.kind === 'bundle' : p.kind !== 'bundle' && p[k]))).map(([k, l]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(state.kind === k), text: l, onclick: () => { state.kind = k; render(); } })));
-    const count = {}; for (const p of state.packs) for (const t of p.tags) count[t] = (count[t] || 0) + 1;
-    $('#tags').replaceChildren(...Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 14).map(([t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(state.tag === t), text: '#' + t, onclick: () => { state.tag = state.tag === t ? '' : t; render(); } })));
+  // "Open with app": a link the OpenTick app handles (opentick://pack/<CODE>). It only opens the app's "Add a pack by code" with the code filled in; the person still presses
+  // Find pack there and looks the pack over before anything is added. A browser cannot tell a page whether an app opened, so the note under the button says what to try, and
+  // never claims more than is known: it is shown after the click, and changes only if the page lost focus (the app, or the browser's own question, took it).
+  const appLink = code => 'opentick://pack/' + code;
+  function appOpened(note) {
+    let left = false; const gone = () => { left = true; };
+    window.addEventListener('blur', gone, { once: true }); document.addEventListener('visibilitychange', gone, { once: true });
+    note.hidden = false; note.textContent = 'Asking your browser to open OpenTick…';
+    setTimeout(() => {
+      window.removeEventListener('blur', gone); document.removeEventListener('visibilitychange', gone);
+      note.textContent = left ? 'If OpenTick opened, press “Find pack” there: the code is already filled in, and nothing is added until you confirm.'
+        : 'Nothing opened? OpenTick may not be installed on this device, or the browser needs your permission first. On Windows and Linux, turn on “Open library links in this app” once (OpenTick → Settings → Sections & packs). You can always copy the code, or use the web app or the file below.';
+    }, 2200);
   }
+
+  function chips() {
+    const kinds = $('#kinds'); kinds.replaceChildren(...KINDS.filter(([k]) => k === 'all' || state.packs.some(p => (k === 'bundles' ? p.kind === 'bundle' : p.kind !== 'bundle' && p[k]))).map(([k, l]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(state.kind === k), text: l, onclick: () => { state.kind = k; state.shown = PAGE; render(); } })));
+    const count = {}; for (const p of state.packs) for (const t of p.tags) count[t] = (count[t] || 0) + 1;
+    $('#tags').replaceChildren(...Object.entries(count).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 14).map(([t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(state.tag === t), text: '#' + t, onclick: () => { state.tag = state.tag === t ? '' : t; state.shown = PAGE; render(); } })));
+  }
+  const figures = p => { // what the service says about a pack, on its card (each only when there is a real number)
+    const out = [], r = rate(p), v = state.com && state.com.installedOf(p);
+    if (r) out.push(h('span', { class: 'rate', title: RATE_TIP }, h('span', { 'aria-hidden': 'true', text: `★ ${r.average} (${r.count})` }), h('span', { class: 'sr', text: `Rated ${r.average} out of 5 by ${r.count === 1 ? '1 person' : NUM.format(r.count) + ' people'}` })));
+    if (dl(p)) out.push(h('span', { class: 'dl', title: DL_TIP, text: dlText(dl(p)) })); if (ins(p)) out.push(h('span', { class: 'ins', title: INS_TIP, text: insText(ins(p)) }));
+    if (used(p)) out.push(h('span', { class: 'used', title: USED_TIP, text: usedText(used(p)) }));
+    if (v) out.push(h('span', { class: 'mine', title: 'One of your linked OpenTick devices has this ' + p.kind, text: p.version && v !== '?' && OTCommunity.newer(p.version, v) ? 'On your device · update' : 'On your device' }));
+    return out;
+  };
   function render() {
     chips();
-    const hits = state.packs.filter(matches).sort(order[state.sort]), grid = $('#grid'), st = $('#status');
+    const hits = state.packs.filter(matches).sort(order[state.sort] || order.new), grid = $('#grid'), st = $('#status'), shown = low() ? hits.slice(0, state.shown) : hits; // (low-resource mode lists 24 at a time)
+    $('#more').hidden = shown.length >= hits.length;
     st.className = 'status'; const np = hits.filter(p => p.kind !== 'bundle').length, nb = hits.length - np; st.textContent = state.packs.length ? (hits.length ? `${[np || !nb ? plural(np, 'pack') : '', nb ? plural(nb, 'bundle') : ''].filter(Boolean).join(' · ')}${hits.length === state.packs.length ? '' : ' of ' + state.packs.length}` : 'Nothing matches. Try fewer words, or clear the filters.') : 'The library has no packs yet.';
-    grid.replaceChildren(...hits.map(p => h('li', {}, h('button', { type: 'button', class: 'card', onclick: () => open(p), 'aria-label': `${p.name}, code ${p.code}. Open` },
+    grid.replaceChildren(...shown.map(p => h('li', {}, h('button', { type: 'button', class: 'card', onclick: () => open(p), 'aria-label': `${p.name}, code ${p.code}. Open` },
       h('div', { class: 'head' }, h('span', { class: 'ic' }, icon(kindIcon(p))), h('h2', {}, p.name, p.version ? h('em', { text: 'v' + p.version }) : null), h('span', { class: 'kindtag', text: kindOf(p) })),
       h('p', { text: p.description }),
-      h('div', { class: 'meta' }, p.author ? h('span', { text: 'by ' + p.author }) : null, counts(p).map(c => h('span', { text: c })), used(p) ? h('span', { class: 'used', title: USED_TIP, text: usedText(used(p)) }) : null),
+      h('div', { class: 'meta' }, p.author ? h('span', { text: 'by ' + p.author }) : null, counts(p).map(c => h('span', { text: c })), figures(p)),
       h('span', { class: 'codechip', text: p.code })))));
   }
 
-  // ---- usage figures ----
-  const usageSort = on => { const sel = $('#sort'), has = [...sel.options].some(o => o.value === 'used'); if (on && !has) sel.add(new Option('Most used', 'used')); if (!on && has) { sel.remove([...sel.options].findIndex(o => o.value === 'used')); if (state.sort === 'used') { state.sort = 'new'; sel.value = 'new'; } } };
+  // ---- the library service: figures, ratings, sign-in ----
+  const DYNAMIC_SORTS = [['installs', 'Most installed', () => !!state.stats], ['downloads', 'Most downloaded', () => !!state.stats], ['used', 'Most used', () => !!state.counts], ['rated', 'Top rated', () => !!state.ratings && Object.keys(state.ratings.packs).length + Object.keys(state.ratings.bundles).length > 0]];
+  const usageSort = () => { // the sorts that need figures are offered only while there are figures
+    const sel = $('#sort'); for (const [v, label, on] of DYNAMIC_SORTS) { const at = [...sel.options].findIndex(o => o.value === v); if (on() && at < 0) sel.add(new Option(label, v)); if (!on() && at >= 0) sel.remove(at); }
+    if (![...sel.options].some(o => o.value === state.sort)) { state.sort = 'new'; sel.value = 'new'; }
+  };
   const usageLine = p => { // in a pack's window: its number, or why there is none
     if (!state.usage) return null;
     if (state.down) return h('p', { class: 'used-line note', text: 'Usage figures are unavailable right now.' });
     if (!state.counts) return h('p', { class: 'used-line note', text: 'Loading usage figures…' });
     return used(p) ? h('p', { class: 'used-line', title: USED_TIP }, h('b', { text: usedText(used(p)) }), ' ', h('span', { class: 'note', text: 'by people who turned on usage counts in OpenTick' })) : h('p', { class: 'used-line note', text: 'No usage reported yet.' });
   };
+  const statLine = p => { const s = statOf(p); if (!s || !(s.downloads || s.installs)) return null; return h('p', { class: 'stat-line' }, s.downloads ? h('span', { title: DL_TIP, text: dlText(s.downloads) }) : null, s.downloads && s.installs ? ' · ' : null, s.installs ? h('span', { title: INS_TIP, text: insText(s.installs) }) : null); };
+  const mineLine = p => { const v = state.com && state.com.installedOf(p); return v ? h('p', { class: 'mine-line', text: v === '?' ? `Linked to your account: this ${p.kind} is on one of your devices.` : p.version && OTCommunity.newer(p.version, v) ? `On your device: version ${v}. A newer version, ${p.version}, is in the library.` : `On your device: version ${v}.` }) : null; };
+  async function refreshRatings() { if (!state.svc) return; const [rt, st] = await Promise.all([state.svc.ratings(), state.svc.stats()]); if (rt.ok) state.ratings = { packs: rt.packs, bundles: rt.bundles }; if (st.ok) { state.stats = { packs: st.packs, bundles: st.bundles }; state.counts = usesOf(st.packs); } usageSort(); render(); }
+  const usesOf = packs => { const ids = new Set(state.packs.filter(p => p.kind !== 'bundle').map(p => p.id)), out = {}; for (const id of Object.keys(packs)) if (ids.has(id) && packs[id].uses >= 1) out[id] = packs[id].uses; return out; }; // only packs listed here, only a count of 1 or more
   async function loadUsage() {
-    const box = $('#usage'), note = $('#usage-status'); if (!state.usage) { box.hidden = true; note.hidden = true; usageSort(false); return; }
-    box.hidden = false; note.hidden = true;
-    const ctl = typeof AbortController === 'function' ? new AbortController() : null, timer = setTimeout(() => { if (ctl) ctl.abort(); }, 8000);
-    try {
-      const r = await fetch(state.usage + '/counts', { credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl ? ctl.signal : undefined });
-      if (!r.ok) throw new Error('usage ' + r.status);
-      const j = await r.json();
-      if (!j || j.opentick !== 'pack-usage' || j.format !== 1 || !j.counts || typeof j.counts !== 'object' || Array.isArray(j.counts)) throw new Error('not usage figures');
-      const ids = new Set(state.packs.filter(p => p.kind !== 'bundle').map(p => p.id)), out = {};
-      for (const [id, n] of Object.entries(j.counts)) if (ids.has(id) && Number.isInteger(n) && n >= 1 && n <= 1e9) out[id] = n; // only whole numbers of 1 or more, only for packs listed here
-      state.counts = out; state.down = false; usageSort(true);
-    } catch (e) { state.counts = null; state.down = true; usageSort(false); note.hidden = false; note.textContent = 'Usage figures are unavailable right now, so no numbers are shown.'; }
-    finally { clearTimeout(timer); }
-    render();
-    const dlg = $('#dlg'); if (dlg.open) { const cur = state.packs.find(p => p.kind !== 'bundle' && location.hash && decodeURIComponent(location.hash.slice(1)).toUpperCase() === p.code), el = $('#dlg .used-line'); if (cur && el) el.replaceWith(usageLine(cur) || document.createComment('')); }
+    const box = $('#usage'), note = $('#usage-status'), acct = $('#acct'); acct.hidden = true;
+    if (!state.usage) { box.hidden = true; note.hidden = true; state.svc = null; state.com = null; usageSort(); return; }
+    state.svc = OTService.make(state.usage); box.hidden = false; note.hidden = true;
+    state.com = OTCommunity.create({ h, $, state, svc: state.svc, plural, refresh: refreshAll, onRatings: refreshRatings });
+    const [st, rt] = await Promise.all([state.svc.stats(), state.svc.ratings()]); let answered = rt.ok;
+    if (rt.ok) state.ratings = { packs: rt.packs, bundles: rt.bundles };
+    if (st.ok) { state.stats = { packs: st.packs, bundles: st.bundles }; state.counts = usesOf(st.packs); state.down = false; answered = true; }
+    else { const lg = await state.svc.legacyCounts(); // a service from before 1.3.0 only has the older count
+      if (lg.ok) { const ids = new Set(state.packs.filter(p => p.kind !== 'bundle').map(p => p.id)), out = {}; for (const id of Object.keys(lg.uses)) if (ids.has(id)) out[id] = lg.uses[id]; state.counts = out; state.stats = null; state.down = false; answered = true; }
+      else { state.counts = null; state.stats = null; state.down = true; note.hidden = false; note.textContent = 'Usage figures are unavailable right now, so no numbers are shown.'; } }
+    usageSort(); render();
+    if (answered) { acct.hidden = false; state.com.paintAccount(); await state.com.restore(); }
+    repaintFigs();
   }
+  const figs = p => [p.kind === 'bundle' ? null : usageLine(p), statLine(p), mineLine(p)];
+  function repaintFigs() { const box = $('#figs'); if (box && state.current) box.replaceChildren(...figs(state.current).filter(Boolean)); } // (a window that is open gets the numbers without being rebuilt: nothing a person was typing is lost)
+  function refreshAll() { render(); repaintFigs(); }
 
   // ---- one pack ----
   async function open(p) {
     const dlg = $('#dlg'), body = $('#dlg-body'), copyBtn = h('button', { type: 'button', class: 'btn pri', text: 'Copy code' });
     copyBtn.addEventListener('click', () => copy(p.code, copyBtn));
+    const appNote = h('p', { class: 'note openhint', role: 'status' }); appNote.hidden = true;
+    state.current = p;
+    const fileBtn = h('a', { class: 'btn', href: p.file, download: `${p.id}.json`, text: 'Download the file' }); fileBtn.addEventListener('click', () => { if (state.svc) state.svc.countDownload(p.kind, p.id); }); // counted when pressed; the file itself always comes from this website
+    const reportBtn = state.com ? state.com.reportButton(p) : h('a', { class: 'btn', href: `${REPO}/issues/new?template=pack-problem.yml&title=${encodeURIComponent('[' + p.id + '] ')}`, rel: 'noopener', text: 'Report a problem' });
+    const appBtn = h('a', { class: 'btn', href: appLink(p.code), title: 'Opens the OpenTick app with this code filled in', text: 'Open with app' });
+    appBtn.addEventListener('click', () => appOpened(appNote));
     const preview = h('div', {}, h('p', { class: 'note', text: 'Looking inside…' }));
     body.replaceChildren(h('div', { class: 'd' },
       h('button', { type: 'button', class: 'close', text: 'Close', onclick: () => dlg.close() }),
       h('h2', { id: 'dlg-title', text: p.name }), h('p', { class: 'by', text: [p.version ? 'Version ' + p.version : '', p.author ? 'by ' + p.author : '', p.license].filter(Boolean).join(' · ') }),
-      p.kind === 'bundle' ? null : usageLine(p),
+      h('div', { id: 'figs' }, figs(p)),
       p.description ? h('p', { class: 'desc', text: p.description }) : null,
-      h('div', { class: 'code' }, h('strong', { text: p.code }), copyBtn, h('small', { text: 'In OpenTick: Settings → Sections & packs → Pack library → type this code.' })),
-      h('div', { class: 'btns' }, h('a', { class: 'btn', href: `${APP}?pack=${encodeURIComponent(p.code)}`, rel: 'noopener', text: 'Open in OpenTick (web app)' }), h('a', { class: 'btn', href: p.file, download: `${p.id}.json`, text: 'Download the file' }), h('a', { class: 'btn', href: `${REPO}/blob/main/${p.file}`, rel: 'noopener', text: 'View on GitHub' })),
-      h('h3', { text: p.kind === 'bundle' ? 'In this bundle' : 'Inside' }), preview,
+      h('div', { class: 'code' }, h('strong', { text: p.code }), copyBtn, appBtn, h('small', { text: 'In OpenTick: Settings → Sections & packs → Pack library → type this code, or press Open with app.' })), appNote,
+      h('div', { class: 'btns' }, h('a', { class: 'btn', href: `${APP}?pack=${encodeURIComponent(p.code)}`, rel: 'noopener', text: 'Open in OpenTick (web app)' }), fileBtn, h('a', { class: 'btn', href: `${REPO}/blob/main/${p.file}`, rel: 'noopener', text: 'View on GitHub' }), reportBtn),
+      h('h3', { text: p.kind === 'bundle' ? 'In this bundle' : 'Inside' }), preview, state.com ? state.com.reviewsBlock(p) : null,
       h('p', { class: 'how' }, h('b', { text: 'Using the file instead of the code: ' }), 'in OpenTick choose Settings → Sections & packs → Add a pack… and pick the downloaded file.')));
     if (!dlg.open) dlg.showModal(); history.replaceState(null, '', '#' + p.code);
     try {
@@ -173,11 +223,19 @@
     return [list.childNodes.length ? list : h('p', { class: 'note', text: 'Nothing to preview.' }), h('p', { class: 'note', text: 'In OpenTick you can tick or untick each pack before anything is added.' })];
   }
 
+  // ---- "I know what I'm doing": the three steps at the top can be hidden, on this device only ----
+  const STEPS_KEY = 'opentick-packs-hide-steps';
+  const readSteps = () => { try { return localStorage.getItem(STEPS_KEY) === '1'; } catch (e) { return false; } };
+  function steps(hide, remember) { $('#steps-box').hidden = hide; $('#steps-back').hidden = !hide; if (remember) { try { if (hide) localStorage.setItem(STEPS_KEY, '1'); else localStorage.removeItem(STEPS_KEY); } catch (e) { /* not remembered in a private window */ } } }
+
   // ---- start ----
   async function start() {
-    $('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
-    $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
-    $('#dlg').addEventListener('close', () => { if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
+    $('#q').addEventListener('input', e => { state.q = e.target.value; state.shown = PAGE; render(); });
+    $('#sort').addEventListener('change', e => { state.sort = e.target.value; state.shown = PAGE; render(); });
+    $('#morebtn').addEventListener('click', () => { state.shown += PAGE; render(); });
+    document.addEventListener('opentick-look', () => { state.shown = PAGE; render(); }); // (the low-resource switch in the footer)
+    steps(readSteps(), false); $('#hidesteps').addEventListener('click', () => steps(true, true)); $('#showsteps').addEventListener('click', () => steps(false, true));
+    $('#dlg').addEventListener('close', () => { state.current = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
     $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
     try {
       const r = await fetch('index.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('The library answered ' + r.status + '.');

@@ -66,7 +66,7 @@ When it is merged, the website and the index are rebuilt and **the code works in
 
 ## Updating or removing a pack
 
-- **Update:** change the same file and **raise `version`** (the check insists). Keep every `key` as it was, so that people's own entries line up with the new version. People who already have the pack see that there is a new version and update in place; nothing is duplicated ([Updates](docs/updates.md)).
+- **Update:** change the same file and **raise `version`** (the check insists). Keep every `key` as it was, so that people's own entries line up with the new version. People who already have the pack see that there is a new version and update in place; nothing is duplicated ([Updates](docs/updates.md)). An update gets the same checks as a new pack, plus a comparison with the published version (removed or renamed keys, changed field types, new or wider permissions, new slots and links); the comment on your pull request lists what it found, and a reviewer decides.
 - **Remove:** open a pull request that deletes the file, or use the "A problem with a pack" issue. Its code stops working. A bundle that lists the pack has to change first, and the checks say so.
 
 ## Trying it yourself first

@@ -15,7 +15,7 @@ The pack library for [OpenTick](https://github.com/JebbyCodes/OpenTick): ready-m
 
 ## Using a pack
 
-Every pack has a **code**, like `HN6G-1CE5`. In OpenTick open *Settings → Sections & packs → Pack library*, type the code, look at what is in the pack, and add it. You can also **browse the whole library** from the same place, or download a pack's file from the website and use *Add a pack…* instead. A **bundle** has a code too: it shows the packs it holds, and you choose which to install.
+Every pack has a **code**, like `HN6G-1CE5`. In OpenTick open *Settings → Sections & packs → Pack library*, type the code, look at what is in the pack, and add it. On the website, **Open with app** (next to *Copy code*) opens OpenTick with the code already filled in; you still look the pack over before anything is added. You can also **browse the whole library** from the same place, or download a pack's file from the website and use *Add a pack…* instead. A **bundle** has a code too: it shows the packs it holds, and you choose which to install.
 
 **Updating.** A new version of a pack replaces the old one in place: what you typed is kept and nothing is duplicated. A pack made for a newer OpenTick than yours shows a warning, and you can still go on. Checking for updates is **off by default** (*Settings → Sections & packs*), and a check sends nothing about you.
 
@@ -42,13 +42,13 @@ scripts/validate.mjs     check 1 (reads packs with OpenTick's own packParse; the
 scripts/perf.mjs         check 2 (Playwright + Chromium; the limits are in perf-budget.json)
 scripts/build-site.mjs   builds _site/: the website + docs + legal pages + index.json (every pack, bundle and code) + packs/ + bundles/
 site/                    the website's own code (plain HTML, CSS and JS; the pages themselves are built from Markdown)
-usage/                   the optional usage-count service (a Cloudflare Worker + D1; you deploy it once, see usage/README.md)
+usage/                   the optional library service (a Cloudflare Worker + D1: download and install counts, ratings, sign-in by pairing a device, problem reports; you deploy it once, see usage/README.md and docs/service.md)
 .github/workflows/       validate.yml, performance.yml, pr-comment.yml, publish.yml
 ```
 
 - A pack's **code** is worked out from its `id` (`scripts/lib/codes.mjs`), and a bundle's from its own id, so a code never changes and nothing has to hand codes out.
 - `index.json` is **generated** when a pull request is merged (`publish.yml`) and served by GitHub Pages together with the website and the pack files. It is not in the repository. OpenTick reads `index.json` and `packs/<id>.json` from there and checks every file against the size and SHA-256 the index lists.
-- **Usage figures** ("Used 1,245 times", "Most used") are optional. They come from people who turned on *Pack usage counts* in OpenTick (off by default): a pack is counted once per device when it is first really used, never for a download, and only the pack's id and a random code are sent. The website shows no figures, never a zero, until the service in [`usage/`](usage/README.md) is deployed and its address is set as the `USAGE_URL` repository variable.
+- **Figures, ratings, sign-in and reports** are optional and come from one small service ([`usage/`](usage/README.md), described in [`docs/service.md`](docs/service.md)). *Downloads* are people who pressed *Download* on the website; *installs* and *uses* come only from people who turned on *Pack usage counts* in OpenTick (off by default; once per pack per device; only the pack's id, for an install its version, and a random code are sent). **Stars and reviews** need an account that is made by *linking a device* (no password, no e-mail, no sync account: a key made on the device). **Report a problem** creates an issue in this repository (a security report stays private). The website shows no figures, never a zero, and no sign-in or report button until the service is deployed and its address is set as the `USAGE_URL` repository variable.
 - The checks use OpenTick's source (a checkout of the OpenTick repository, `main` by default) and its test harness, so the library accepts exactly what the app accepts. Set the repository variable `OPENTICK_REF` to pin a different branch or tag.
 
 ## Running it locally

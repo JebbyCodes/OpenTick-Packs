@@ -30,9 +30,13 @@ A pack is data, so it can never *run* anything. A section can **declare** things
 | `notes` | `discover_section`, `discover_fields`, `list_records`, `search_records` (fields: `title`, `tags`), `view_record_summary` (fields: `title`, `tags`, `updated`), `view_record_details`, `create_record`, `update_specific_fields` (fields; records), `delete_own_records`, `link_records`, `view_relationships`, `unlink_own_records`, `extend_fields` |
 | `habits` | `discover_section`, `list_records` (title only), `read_statistics` |
 | `projects` | `discover_section`, `list_records` (title only), `search_records` (title only) |
+| `countdowns` (0.10.1) | `discover_section`, `discover_fields`, `list_records`, `search_records` (title only), `view_record_summary` (`title`, `date`), `link_records`, `view_relationships`, `unlink_own_records` |
+| `slot:<name>` (0.10.1) | A section the person chose for one of the pack's [slots](format-4.md): `discover_section`, `discover_fields`, `list_records`, `search_records` (title), `view_record_summary` (`title`, `done`), `view_record_details`, `create_record`, `update_specific_fields` (`title`, `done`, `notes`), `delete_own_records`, `link_records`, `view_relationships`, `unlink_own_records`, `complete_record`, `reopen_record`. The permission is for the section they chose, never for a section the pack names. |
 | `pack:<id>` | Another installed pack's sections: `discover_section`, `list_records`, `search_records` (title), `view_record_summary` (title, done) |
 | `reminders` | `create_reminder`, `view_own_reminders`, `view_user_reminders`, `edit_own_reminders`, `edit_user_reminders`, `cancel_own_reminders`, `cancel_user_reminders`, `snooze_dismiss` |
 | `buttons` | `add_buttons` |
+
+`habits` and `projects` gained `link_records`, `view_relationships` and `unlink_own_records` in 0.10.1 (format 4). **There is no target for Contacts**: a pack cannot search, list or link a person's contacts; a [reference field](format-4.md) can point at one, and then the *person* picks which.
 
 **Scopes** make a permission smaller. `fields` says which fields may be read or changed. `records` is `pack-created` (only records this pack made through OpenTick, as OpenTick recorded it, never as the pack says) or `pack-linked` (records the pack's own entries are linked to). A capability that does not exist, a field that cannot be shared or a record rule that is not supported is **left out with a warning**, never silently widened. There are at most 12 permission groups and 24 capabilities in each.
 

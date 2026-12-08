@@ -13,14 +13,14 @@ import { usageFromEnv } from './lib/usage.mjs';
 import { render, escHtml } from './lib/markdown.mjs';
 
 export const REPO = 'https://github.com/JebbyCodes/OpenTick-Packs';
-const DOC_ORDER = ['README', 'getting-started', 'pack-format', 'sections', 'look', 'themes', 'task-fields', 'buttons', 'icons', 'bundles', 'permissions', 'updates', 'publishing'];
+const DOC_ORDER = ['README', 'getting-started', 'pack-format', 'sections', 'look', 'themes', 'task-fields', 'buttons', 'icons', 'bundles', 'permissions', 'format-4', 'updates', 'publishing', 'service'];
 const updated = file => { try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return ''; } };
 const byName = (a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : a.id < b.id ? -1 : 1);
 
 // the index: packs first (the part OpenTick 0.9 reads), then bundles (read from 0.10; older versions do not know the key), then which library version made it
 export function buildIndex(packs, today = new Date().toISOString().slice(0, 10), usage = '', bundles = [], library = '') {
   const row = p => { const u = updated(p.row.file); return { ...p.row, ...(u ? { updated: u } : {}) }; };
-  return { opentick: 'pack-index', format: 1, ...(library ? { library } : {}), updated: today, ...(usage ? { usage } : {}), packs: packs.map(row).sort(byName), ...(bundles.length ? { bundles: bundles.map(row).sort(byName) } : {}) }; // usage: where the opt-in usage counts go and are read from; absent when there is no usage service
+  return { opentick: 'pack-index', format: 1, ...(library ? { library } : {}), updated: today, ...(usage ? { usage, service: usage } : {}), packs: packs.map(row).sort(byName), ...(bundles.length ? { bundles: bundles.map(row).sort(byName) } : {}) }; // usage: where the opt-in usage counts go and are read from; service: the same address under the name the 0.10.1 sign-in, ratings and reports use (apps from before it read `usage`); both absent when there is no service
 }
 
 /* ---- the pages written in Markdown ---- */

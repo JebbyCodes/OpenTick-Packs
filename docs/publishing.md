@@ -60,7 +60,7 @@ The review can ask for changes; it is not personal.
 
 The website and `index.json` are rebuilt and the code works in every OpenTick within a few minutes. People who already have an earlier version see that an update exists the next time they check ([Updates](updates.md)).
 
-- **Update:** change the same file and **raise `version`**.
+- **Update:** change the same file and **raise `version`**. The pull request gets every check a new pack gets, and the comment also lists how it differs from the published version (what is gone, what changed type, what new permission it asks for).
 - **Take it down:** open a pull request that deletes the file, or use the "A problem with a pack" issue. Its code stops working at the next publish. A bundle that lists the pack has to change first, and the checks say so.
 
 ## Try it yourself first

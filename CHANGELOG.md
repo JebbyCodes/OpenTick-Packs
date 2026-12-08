@@ -2,6 +2,33 @@
 
 The pack library's own version (`package.json`). It is separate from OpenTick's version and from the pack **format** (`"format"` in a pack and in `index.json`): neither of those changes just because this number does.
 
+## 1.3.0
+
+For OpenTick 0.10.1. Pack files, pack codes, the pack format and the index format are **unchanged**: everything published as 1.2.0 keeps working, with the same codes and versions. What is new is optional and needs the service in [`usage/`](https://github.com/JebbyCodes/OpenTick-Packs/blob/main/usage/README.md) to be deployed (see [`docs/service.md`](docs/service.md)); without it the website behaves as before and shows no figures, stars, sign-in or report button.
+
+**Added**
+
+- **Downloads and installs, and sorting by them.** The website's *Download* button goes through the service, which counts it (once per visitor per day) and passes you on to the file; OpenTick, if the person turned on *Pack usage counts*, says once per pack per device that a library pack was added (pack, version and a random code, nothing else). Cards and pages show *Downloads*, *Installs* and *Uses* as three separate numbers, labelled for what they are, and the list can be sorted by *Most installed*, *Most downloaded*, *Most used* and *Top rated*. With no service there is no number, never a zero.
+- **Ratings and reviews.** One to five stars and an optional comment of up to 1,000 characters, one per account per pack or bundle, readable by everyone, plain text only. A review with a link or repeated text is held; three different readers reporting a review hold it; the maintainer, with a moderator token, can set a review to `ok`, `held` or `removed`. A person can delete their own review and their whole account at any time.
+- **Optional sign-in by pairing a device.** No password, no e-mail address and no use of the person's sync account: the website shows a short code and an *Open in OpenTick* link; OpenTick shows who is asking and what is sent, makes a key on the device that cannot be exported, and proves it holds it. After that, everything OpenTick sends is signed, refused if old, repeated or changed. The website can then show which library packs a person already has (only if they switch *Share installed packs* on in OpenTick), and it works the same with encrypted sync because it does not use synced data. Linked devices can be removed on the website or in OpenTick.
+- **Report a problem** on every pack and bundle (on the website and in OpenTick): a category, an optional description and, only if left ticked, the OpenTick version, the platform, the pack format and the pack's own warnings. The service creates a public issue in this repository; a *security* report is kept private and the person is pointed to GitHub's private vulnerability reporting. If GitHub cannot be reached the report is kept and sent later.
+- **Open in app / Open in website.** *Open with app* sits beside *Copy code* (it opens OpenTick with the code filled in and nothing else); OpenTick's pack screens have *Open on the website*.
+- **Light, dark and system themes** on the website (following the system by default, a choice remembered on the device), and a `?low` low-resource mode: no animation or background effects, long lists shown 24 at a time.
+- **“I know what I’m doing: hide these steps”** for the three tutorial steps at the top of the website, with a link to show them again; remembered on the device only.
+- **Documentation:** [`docs/service.md`](docs/service.md) (what the service does, keeps, cannot know, its limits and its protocol), a rewritten [privacy policy](legal/privacy.md), and updated `README.md`, `MAINTAINING.md` and `usage/README.md` in the repository.
+
+**Changed**
+
+- The index publishes the service's address as `"service"` (and, for apps from before 0.10.1, as `"usage"`: the same address). The repository variable is still called `USAGE_URL`.
+- Updates to a pack or bundle already in the library now get exactly the same checks as a new one (the pull-request check compares against the published version as well as validating the file).
+- The service needs `SESSION_PEPPER` (at least 16 characters) for everything that hashes; without it those routes answer "not set up yet" and nothing is hashed without a salt.
+
+**Not changed**
+
+- Opening a page is still not counted, logged or remembered; the website still has no analytics, cookies or third-party scripts; the pack codes, the licence list, the size and performance limits.
+
+**What was not verified where this was written:** a deployment on Cloudflare (the Worker runs on a real SQLite database through a D1-shaped adapter in the tests, not on Cloudflare's runtime), a live GitHub issue being created, and a real OpenTick desktop or mobile app (the app side is tested in its own harness and in Chromium). The first things to do after deploying are in `usage/README.md` in the repository.
+
 ## 1.2.0
 
 For OpenTick 0.10.0 and pack format 3. Everything from 1.1.0 keeps working: format 1 and 2 packs are read as before, and their versions and codes are untouched.

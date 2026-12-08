@@ -9,6 +9,8 @@
    429 too many (try later: OpenTick does), 503 trouble here or reaching the index (try later). Only 400/404/413/422 make OpenTick give up on a count.
    A count can only ever be LOST, never doubled, when something fails half way (the row that says "counted" is written before the total goes up). */
 
+import { handleV1, pruneV1, resetV1 } from './v1.mjs';
+
 const PACK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/, TOKEN = /^[0-9a-f]{32}$/;
 const MAX_BODY = 512, INDEX_TTL = 10 * 60 * 1000, INDEX_STALE = 24 * 3600 * 1000, HOUR = 3600 * 1000;
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' };
@@ -17,7 +19,7 @@ const none = (status, extra = {}) => new Response(null, { status, headers: { ...
 
 // the packs the library publishes (their ids), kept for a few minutes; a copy up to a day old is used if the library cannot be reached
 let KNOWN = { at: 0, ids: null };
-export function resetState() { KNOWN = { at: 0, ids: null }; }
+export function resetState() { KNOWN = { at: 0, ids: null }; resetV1(); }
 async function knownPacks(env, now) {
   if (KNOWN.ids && now - KNOWN.at < INDEX_TTL) return KNOWN.ids;
   try {
@@ -94,6 +96,7 @@ export async function prune(env, now = Date.now()) {
 }
 
 export async function handle(request, env, ctx, now = Date.now()) {
+  const v1 = await handleV1(request, env, ctx, now); if (v1) return v1; // /v1/*: counters, sign-in, ratings, issue reports (v1.mjs)
   const url = new URL(request.url), path = url.pathname.replace(/\/+$/, '') || '/';
   if (request.method === 'OPTIONS') return none(204);
   if (path === '/use') return request.method === 'POST' ? use(request, env, now) : json(405, { error: 'POST only' }, { allow: 'POST, OPTIONS' });
@@ -104,5 +107,5 @@ export async function handle(request, env, ctx, now = Date.now()) {
 
 export default {
   fetch: (request, env, ctx) => handle(request, env, ctx),
-  scheduled: (event, env, ctx) => { ctx.waitUntil(prune(env)); },
+  scheduled: (event, env, ctx) => { ctx.waitUntil(Promise.all([prune(env), pruneV1(env)])); },
 };

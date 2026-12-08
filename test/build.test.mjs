@@ -12,7 +12,7 @@ const sb = sandbox(), sha = b => createHash('sha256').update(b).digest('hex');
 {
   const r = sb.node('build-site.mjs'); assert.equal(r.status, 0, r.out); assert.match(r.out, new RegExp(`Built ${NP} pack\\(s\\) and ${NB} bundle\\(s\\)`));
   const out = join(sb.dir, '_site'), idx = JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'));
-  assert.equal(idx.opentick, 'pack-index'); assert.equal(idx.format, 1); assert.ok(!('usage' in idx), 'no usage service: no address in the index'); assert.match(idx.updated, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(idx.opentick, 'pack-index'); assert.equal(idx.format, 1); assert.ok(!('usage' in idx) && !('service' in idx), 'no service: no address in the index'); assert.match(idx.updated, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(idx.packs.length, NP);
   const ids = readdirSync(join(sb.dir, 'packs')).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')).sort();
   assert.deepEqual(idx.packs.map(p => p.id).sort(), ids, 'every pack is listed, and nothing else');
@@ -47,8 +47,8 @@ const sb = sandbox(), sha = b => createHash('sha256').update(b).digest('hex');
 // the usage service's address: published only when USAGE_URL is a good address; a wrong one stops the build instead of quietly publishing without figures
 {
   const out = join(sb.dir, 'with-usage'), r = sb.nodeEnv({ USAGE_URL: ' https://opentick-usage.example.workers.dev/ ' }, 'build-site.mjs', '--out', out); assert.equal(r.status, 0, r.out);
-  const idx = JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')); assert.equal(idx.usage, 'https://opentick-usage.example.workers.dev', 'tidied: no spaces, no trailing slash'); assert.equal(idx.packs.length, NP); assert.equal(idx.opentick, 'pack-index'); assert.equal(idx.format, 1, 'still format 1: an older OpenTick ignores the extra key');
-  const none = sb.nodeEnv({ USAGE_URL: '' }, 'build-site.mjs', '--out', join(sb.dir, 'no-usage')); assert.equal(none.status, 0, none.out); assert.ok(!('usage' in JSON.parse(readFileSync(join(sb.dir, 'no-usage', 'index.json'), 'utf8'))), 'an empty variable is no usage service');
+  const idx = JSON.parse(readFileSync(join(out, 'index.json'), 'utf8')); assert.equal(idx.usage, 'https://opentick-usage.example.workers.dev', 'tidied: no spaces, no trailing slash'); assert.equal(idx.service, idx.usage, 'the same address under the name the sign-in, ratings and reports use'); assert.equal(idx.packs.length, NP); assert.equal(idx.opentick, 'pack-index'); assert.equal(idx.format, 1, 'still format 1: an older OpenTick ignores the extra key');
+  const none = sb.nodeEnv({ USAGE_URL: '' }, 'build-site.mjs', '--out', join(sb.dir, 'no-usage')); assert.equal(none.status, 0, none.out); { const j = JSON.parse(readFileSync(join(sb.dir, 'no-usage', 'index.json'), 'utf8')); assert.ok(!('usage' in j) && !('service' in j), 'an empty variable is no service'); }
   for (const bad of ['http://usage.example.workers.dev', 'usage.example.workers.dev', 'https://usage.example.workers.dev?x=1', 'https://user:pw@usage.example.workers.dev']) {
     const dir = join(sb.dir, 'bad-usage'); const b = sb.nodeEnv({ USAGE_URL: bad }, 'build-site.mjs', '--out', dir); assert.equal(b.status, 1, bad); assert.match(b.out, /USAGE_URL must be an https address/); assert.ok(!existsSync(join(dir, 'index.json')), 'nothing was published with a wrong address: ' + bad);
   }

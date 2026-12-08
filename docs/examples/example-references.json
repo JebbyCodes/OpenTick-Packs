@@ -1,0 +1,41 @@
+{
+  "opentick": "pack",
+  "format": 4,
+  "id": "example-film-club",
+  "name": "Example: film club",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A small, complete example of a reference field: films point at the people who made them, inside one pack.",
+  "requires": { "app": "0.10.1" },
+  "tags": ["example"],
+  "sections": [
+    {
+      "name": "People",
+      "icon": "user",
+      "title": "Person",
+      "fields": [
+        { "key": "role", "name": "Role", "type": "select", "opts": ["Director", "Actor"] }
+      ],
+      "entries": [
+        { "key": "ada", "title": "Ada Example", "vals": { "role": "Director" } },
+        { "key": "ben", "title": "Ben Sample", "vals": { "role": "Actor" } },
+        { "key": "cleo", "title": "Cleo Demo", "vals": { "role": "Actor" } }
+      ]
+    },
+    {
+      "name": "Films",
+      "icon": "film",
+      "title": "Film",
+      "fields": [
+        { "key": "director", "name": "Director", "type": "reference", "ref": { "to": "section:people" } },
+        { "key": "cast", "name": "Cast", "type": "reference", "ref": { "to": "section:people", "multi": true } },
+        { "key": "seen", "name": "Seen on", "type": "date" }
+      ],
+      "entries": [
+        { "key": "first-light", "title": "First Light", "vals": { "director": "@people/ada", "cast": ["@people/ben", "@people/cleo"], "seen": "2026-01-10" } },
+        { "key": "second-take", "title": "Second Take", "vals": { "director": "@people/ada", "cast": ["@people/cleo"] } }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,7 @@ A pack is one JSON file. OpenTick reads it, builds a **clean copy** that holds o
 | Key | Meaning |
 | --- | --- |
 | `opentick` | Always `"pack"`. A file without it is refused. |
-| `format` | `1`, `2` or `3`; see below. Use the lowest number that holds everything in the pack. |
+| `format` | `1`, `2`, `3` or `4`; see below. Use the lowest number that holds everything in the pack. |
 | `id` | Lower-case words joined by hyphens, 40 characters at most. It is the file's name in the library and the source of the pack's code. **Never change it.** |
 | `name` | What people see (60 characters). |
 | `version` | `1.2.3`. Raise it whenever the pack changes. |
@@ -32,6 +32,7 @@ A pack must hold at least one of `sections`, `themes`, `extends`, `buttons` or `
 | `1` | Sections with plain fields and starter entries; themes made of colours. | 0.9.0 and later |
 | `2` | Advanced fields (descriptions, ranges, formats, conditions, groups, templates, calculated fields), actions, related entries, reminders, permissions. | 0.9.1 and later |
 | `3` | `extends`, `buttons`, `icons`, a section's `ui`, a theme's `css` and `options`, and updating a pack in place. | 0.10.0 and later |
+| `4` | `reference` fields, `permissions.slots`, the `link_record` action, related panels and permissions that point at a slot or at `habits`, `projects`, `contacts` and `countdowns`. See [Format 4](format-4.md). | 0.10.1 and later |
 
 New OpenTick versions keep reading every earlier format. A pack that uses nothing new stays at the lower number and works in every version that reads packs. A pack that says a lower number than it needs is still read, but the app warns about it and **the library refuses it**: an older OpenTick would otherwise add the pack and quietly leave parts out. A format *newer* than the app knows opens with a **warning** and the parts the app recognises, never an error.
 
