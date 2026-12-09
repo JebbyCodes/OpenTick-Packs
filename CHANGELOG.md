@@ -2,6 +2,25 @@
 
 The pack library's own version (`package.json`). It is separate from OpenTick's version and from the pack **format** (`"format"` in a pack and in `index.json`): neither of those changes just because this number does.
 
+## 1.4.0
+
+For OpenTick 0.10.2. **Pack format 5 is added; nothing published changes.** Every pack and bundle published as 1.3.0 keeps its format, its code and its version, and works exactly as before. The index format is unchanged.
+
+**Added**
+
+- **Pack format 5: read and write every section** (OpenTick 0.10.2). Packs can now reach Classes, Lessons, Lesson times, Time zones, Templates, Task lists, Weekly slots and Contacts, and can write (not only read and link) Habits, Projects and Countdowns, always permission by permission. New actions (`create_record`, `edit_record`, `update_linked`, `delete_record`), related panels that show a whole section, the records scope `all` (never ticked for the person), the capability `delete_records`, references to the new sections, and the task fields `kind` and `class`. Contacts stay fenced: the name only, with every other field a personal detail the person must allow on its own. See [Format 5](docs/format-5.md).
+- A **format 5 example**, `docs/examples/example-classes.json` (homework that points at a class, shows the timetable and adds a homework task to Classes), tested against a real OpenTick on every change.
+- Tests of the new A-level planner parts against a real OpenTick (`test/a-level-classes.test.mjs`).
+
+**Changed**
+
+- **A-level revision planner 1.1.0** (format 5, needs OpenTick 0.10.2): an optional *Class in your timetable* field on Subjects and on Exams and deadlines, a *Your timetable* panel on each subject, and an *Add as an exam in Classes* button that makes an exam task of that class. Every new permission is optional, narrow (the lesson panel reads when and where, and nothing else), and the pack can never change a class or a lesson. Everything the pack already did is unchanged, and an update keeps every entry.
+- Documentation: [Permissions](docs/permissions.md) lists every target and the scope `all`; [Format 4](docs/format-4.md) now says correctly that Contacts became reachable in format 5, and that an older OpenTick opens a newer pack with a warning and the parts it knows (it does not refuse it).
+
+**Not changed**
+
+- Study planner and every other pack: they do not use anything new, so they keep their format and version.
+
 ## 1.3.0
 
 For OpenTick 0.10.1. Pack files, pack codes, the pack format and the index format are **unchanged**: everything published as 1.2.0 keeps working, with the same codes and versions. What is new is optional and needs the service in [`usage/`](https://github.com/JebbyCodes/OpenTick-Packs/blob/main/usage/README.md) to be deployed (see [`docs/service.md`](docs/service.md)); without it the website behaves as before and shows no figures, stars, sign-in or report button.

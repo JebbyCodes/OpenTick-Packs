@@ -1,0 +1,62 @@
+{
+  "opentick": "pack",
+  "format": 5,
+  "id": "example-homework",
+  "name": "Example: homework",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A small, complete example of format 5: homework entries that point at a class of the Classes timetable, show your lessons beside them, and add a homework task to Classes when you press a button.",
+  "requires": { "app": "0.10.2" },
+  "tags": ["example", "education"],
+  "sections": [
+    {
+      "key": "homework",
+      "name": "Homework",
+      "icon": "book",
+      "title": "Homework",
+      "fields": [
+        { "key": "class", "name": "Class", "type": "reference", "ref": { "to": "classes" } },
+        { "key": "due", "name": "Due", "type": "date" },
+        { "key": "what", "name": "What to do", "type": "note", "maxLength": 500 }
+      ],
+      "actions": [
+        {
+          "id": "to-classes",
+          "name": "Add to Classes as homework",
+          "icon": "checklist",
+          "op": "create_record",
+          "target": "tasks",
+          "link": true,
+          "map": { "title": "{title}", "due": "{due}", "notes": "{what}", "kind": "homework", "class": "{class.ref}" }
+        }
+      ],
+      "related": [
+        { "target": "lessons", "show": "all", "limit": 6, "fields": ["title", "day", "start", "end"], "title": "Your timetable" }
+      ],
+      "entries": [
+        { "key": "first", "title": "Chapter 3 questions", "vals": { "what": "Questions 1 to 10 on page 42." } }
+      ]
+    }
+  ],
+  "permissions": {
+    "sections": [
+      {
+        "id": "tasks",
+        "reason": "So a piece of homework can be added to Classes as a task when you press the button.",
+        "capabilities": [
+          { "id": "create_record", "required": false, "reason": "Create the homework task when you press the button. It cannot read or change your other tasks." },
+          { "id": "link_records", "required": false, "reason": "Link that task back to the homework entry." }
+        ]
+      },
+      {
+        "id": "lessons",
+        "reason": "So the page can show your lessons beside the homework.",
+        "capabilities": [
+          { "id": "list_records", "required": false, "reason": "Show the first lessons of your timetable. They cannot be changed." },
+          { "id": "view_record_summary", "scope": { "fields": ["title", "day", "start", "end"] }, "required": false, "reason": "Show each lesson's class, day and times, and nothing else." }
+        ]
+      }
+    ]
+  }
+}

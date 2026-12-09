@@ -1,15 +1,15 @@
 {
   "opentick": "pack",
-  "format": 3,
+  "format": 5,
   "id": "a-level-revision-planner",
   "name": "A-level revision planner",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "JebbyCodes",
-  "description": "A complete A-level revision workspace: subjects, weekly availability, a dated revision timetable, specification topic tracking, confidence-based review intervals, exams, deadlines and weekly reviews.",
+  "description": "A complete A-level revision workspace: subjects, weekly availability, a dated revision timetable, specification topic tracking, confidence-based review intervals, exams, deadlines and weekly reviews. Optionally linked to your Classes timetable: see your lessons beside each subject and add an exam to Classes as an exam task.",
   "license": "Unlicense",
   "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
   "requires": {
-    "app": "0.10.0"
+    "app": "0.10.2"
   },
   "tags": [
     "study",
@@ -45,6 +45,31 @@
             "scope": {},
             "required": false,
             "reason": "Create the review-date, assessment and weekly check-in reminders in this planner."
+          }
+        ]
+      },
+      {
+        "id": "lessons",
+        "reason": "So the Subjects page can show your lessons from Classes beside each subject.",
+        "capabilities": [
+          {
+            "id": "list_records",
+            "required": false,
+            "reason": "Show the first lessons of your timetable on a subject. The pack cannot change them."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "day",
+                "start",
+                "end",
+                "room"
+              ]
+            },
+            "required": false,
+            "reason": "Show each lesson's class, day, times and room, and nothing else."
           }
         ]
       }
@@ -100,6 +125,16 @@
             "Not specified"
           ],
           "default": "Not specified"
+        },
+        {
+          "key": "class",
+          "name": "Class in your timetable",
+          "type": "reference",
+          "group": "course",
+          "ref": {
+            "to": "classes"
+          },
+          "description": "Optional. Pick the matching class from Classes. Nothing is read: OpenTick only shows its name."
         },
         {
           "key": "subject-code",
@@ -229,7 +264,22 @@
           "table"
         ],
         "empty": "Add each subject and record its exam board, specification and weekly target."
-      }
+      },
+      "related": [
+        {
+          "target": "lessons",
+          "show": "all",
+          "limit": 8,
+          "fields": [
+            "title",
+            "day",
+            "start",
+            "end",
+            "room"
+          ],
+          "title": "Your timetable"
+        }
+      ]
     },
     {
       "key": "availability",
@@ -972,6 +1022,16 @@
           "maxLength": 80
         },
         {
+          "key": "class",
+          "name": "Class in your timetable",
+          "type": "reference",
+          "group": "details",
+          "ref": {
+            "to": "classes"
+          },
+          "description": "Optional. Pick the class this assessment belongs to."
+        },
+        {
           "key": "exam-board",
           "name": "Exam board",
           "type": "select",
@@ -1134,6 +1194,22 @@
             "due": "{event-date}",
             "notes": "{type} · {paper-unit}. {preparation-notes}",
             "tags": "assessment"
+          }
+        },
+        {
+          "id": "class-exam",
+          "name": "Add as an exam in Classes",
+          "icon": "clipboard",
+          "op": "create_record",
+          "target": "tasks",
+          "link": true,
+          "map": {
+            "title": "Exam: {subject} — {title}",
+            "due": "{event-date}",
+            "notes": "{type} · {paper-unit}.",
+            "tags": "assessment",
+            "kind": "exam",
+            "class": "{class.ref}"
           }
         }
       ],

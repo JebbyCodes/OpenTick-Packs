@@ -129,12 +129,13 @@ An action is a button on an entry.
 | `link_task`, `link_note` | links a task or note the person picks by title | `search_records`, `link_records`, `view_record_summary` on that target |
 | `complete_linked` | marks the linked tasks done | `tasks.view_relationships`, `tasks.complete_record` |
 | `reopen_linked` | opens them again | `tasks.view_relationships`, `tasks.reopen_record` |
+| `create_record`, `edit_record`, `update_linked`, `delete_record` (format 5) | make, change or delete records in *any* section, with a confirmation and Undo for the last three | see [Format 5](format-5.md#3-actions-up-to-8-per-section) |
 
 In `map`, `{title}` is the entry's title and `{field-key}` the value of one of the section's fields. An action whose permissions the pack does not list could never run, so it is left out with a warning.
 
-### Related entries (one per target, `tasks` and `notes`)
+### Related entries (one per target)
 
-A panel on an entry that lists the tasks or notes linked to it: `{ "target": "tasks", "fields": ["title", "status", "due-date"], "title": "Reading tasks" }`. It needs `view_relationships` and `view_record_summary` on that target.
+A panel on an entry that lists the records of a section linked to it (`tasks` and `notes`; from format 4 also `habits`, `projects`, `countdowns` and slots; from format 5 every section, and `"show": "all"` for a whole section, see [Format 5](format-5.md#4-related-panels)): `{ "target": "tasks", "fields": ["title", "status", "due-date"], "title": "Reading tasks" }`. It needs `view_relationships` and `view_record_summary` on that target.
 
 ### Reminders (up to 8 per section)
 

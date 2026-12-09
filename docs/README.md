@@ -16,6 +16,7 @@ This is the complete reference. Nothing here needs code: a pack is *data*. OpenT
 | `icons` | Icon sets in SVG that redraw the app's icons and add new ones for the pickers. | [Icons](icons.md) |
 | `permissions` | What the pack may do with Tasks, Notes, reminders and so on, asked for one at a time. | [Permissions](permissions.md) |
 | `reference` fields, `slots` | Entries that point at other entries, at built-in records, or at a section the person chooses (format 4). | [Format 4](format-4.md) |
+| the other sections, read and write (format 5) | Targets for Classes, Lessons, Contacts, Habits, Projects and more; actions that create, edit and delete records; panels that show a whole section; the scope `all`. Always permission by permission. | [Format 5](format-5.md) |
 | a bundle | A list of packs, installed with one code, each part optional if you like. | [Bundles](bundles.md) |
 
 A pack can hold several of these at once. A study pack might bring a section, a theme and a button, all in one file.

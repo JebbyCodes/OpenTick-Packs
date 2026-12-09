@@ -1,8 +1,8 @@
 # Format 4: references, slots and links to any section
 
-Format 4 (OpenTick 0.10.1) lets a pack's entries **point at other records**: at other entries of the same pack, at records in the built-in sections, or at a section the **person** chooses. Everything stays data: a pack never runs anything, and a pack never gets to decide where it reaches.
+Format 4 (OpenTick 0.10.1) lets a pack's entries **point at other records**: at other entries of the same pack, at records in the built-in sections, or at a section the **person** chooses. Everything stays data: a pack never runs anything, and a pack never gets to decide where it reaches. (Reading and writing the other sections of the app came later, in [format 5](format-5.md).)
 
-Use format 4 only if you use something on this page. If you do not, keep the lower number: the library refuses a pack whose `format` is lower than what it uses, and an older OpenTick refuses format 4 outright and says a newer one is needed.
+Use format 4 only if you use something on this page. If you do not, keep the lower number: the library refuses a pack whose `format` is lower than what it uses, and an older OpenTick opens a newer pack with a warning and only the parts it understands.
 
 Two complete examples, tested against a real OpenTick on every change, are in [`docs/examples/`](examples/): [example-references.json](examples/example-references.json) and [example-slots.json](examples/example-slots.json).
 
@@ -72,7 +72,7 @@ A pack may declare **up to 4 slots**. Everything the person decided about a slot
 - as the target of an **action** with `"op": "link_record"`: `{ "id": "pick-film", "name": "Link a film", "op": "link_record", "target": "slot:films" }`. It opens a picker over the chosen section and links the pick to the entry;
 - as the target of a **related panel**: `{ "target": "slot:films", "fields": ["title"], "title": "Films" }`, which lists the records of the chosen section that are linked to the entry (only the fields the person allowed).
 
-`link_record` and a related panel also work with the built-in sections `habits`, `projects` and `countdowns` as the target (since 0.10.1), as well as `tasks` and `notes` (as before). **`contacts` is deliberately not one of them**: OpenTick offers a pack no permission on contacts, so a pack cannot search, list or link them, and an action or panel aimed at `contacts` is left out (with a warning). A *reference field* can point at `contacts`: the person picks the contact, and only the contact's name is offered.
+`link_record` and a related panel also work with the built-in sections `habits`, `projects` and `countdowns` as the target (since 0.10.1), as well as `tasks` and `notes` (as before). **`contacts` was not one of them in format 4**: a pack could not search, list or link contacts, and an action or panel aimed at `contacts` was left out. From OpenTick 0.10.2 (format 5) it can, with the title only by default and everything else a *personal detail* the person must allow: see [Format 5](format-5.md). A *reference field* could always point at `contacts`: the person picks the contact, and only the contact's name is offered.
 
 ### Permissions for slots and the new built-ins
 
@@ -111,4 +111,4 @@ Updates are matched by `key` ([Updates](updates.md)), so:
 - References point at records **on the same device's data**: a link to a record that has not synced yet shows as "missing" until it arrives, then fixes itself.
 - OpenTick warns before the person deletes a record that other records point at. If a linked record is gone anyway, the link shows as "missing": it is never turned into some other record.
 - A pack file can reference only entries of itself; it cannot say "link to the task called Dentist".
-- Older OpenTick (before 0.10.1) refuses a format 4 pack and says a newer OpenTick is needed. Nothing is added.
+- An older OpenTick (before 0.10.1) shows a warning for a format 4 pack and leaves out what it does not know (a reference field becomes plain text there, and the new actions and panels do nothing). `requires.app` says which version the pack was made for.
