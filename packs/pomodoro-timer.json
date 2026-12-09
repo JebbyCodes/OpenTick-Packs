@@ -1,0 +1,309 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "id": "pomodoro-timer",
+  "name": "Pomodoro timer",
+  "version": "1.0.0",
+  "author": "JebbyCodes",
+  "description": "Reusable Pomodoro work and break profiles, with quick access to OpenTick's built-in focus timer.",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
+  "requires": {
+    "app": "0.10.3"
+  },
+  "tags": [
+    "pomodoro",
+    "focus",
+    "timer",
+    "study"
+  ],
+  "sections": [
+    {
+      "key": "profiles",
+      "name": "Pomodoro profiles",
+      "icon": "timer",
+      "color": "#d65d0e",
+      "title": "Profile",
+      "view": "cards",
+      "sort": {
+        "f": "created",
+        "dir": "desc"
+      },
+      "groups": [
+        {
+          "key": "durations",
+          "name": "Block durations"
+        },
+        {
+          "key": "cycle",
+          "name": "Cycle ratio"
+        },
+        {
+          "key": "behaviour",
+          "name": "Timer behaviour"
+        },
+        {
+          "key": "notes",
+          "name": "Notes"
+        }
+      ],
+      "fields": [
+        {
+          "key": "focus-min",
+          "name": "Work block",
+          "type": "number",
+          "group": "durations",
+          "min": 1,
+          "max": 180,
+          "integer": true,
+          "default": 25,
+          "format": {
+            "unit": "min",
+            "decimals": 0
+          },
+          "description": "Length of each focus block. OpenTick's timer allows up to 180 minutes."
+        },
+        {
+          "key": "short-min",
+          "name": "Short break",
+          "type": "number",
+          "group": "durations",
+          "min": 1,
+          "max": 60,
+          "integer": true,
+          "default": 5,
+          "format": {
+            "unit": "min",
+            "decimals": 0
+          },
+          "description": "The break after an ordinary work block."
+        },
+        {
+          "key": "long-min",
+          "name": "Long break",
+          "type": "number",
+          "group": "durations",
+          "min": 1,
+          "max": 120,
+          "integer": true,
+          "default": 15,
+          "format": {
+            "unit": "min",
+            "decimals": 0
+          },
+          "description": "The longer break after the selected number of work blocks."
+        },
+        {
+          "key": "long-after",
+          "name": "Work blocks before long break",
+          "type": "select",
+          "group": "cycle",
+          "opts": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "8"
+          ],
+          "default": "4",
+          "description": "Matches the 'Long break after' setting in OpenTick's Focus timer."
+        },
+        {
+          "key": "next-period",
+          "name": "Automatic next period",
+          "type": "select",
+          "group": "behaviour",
+          "opts": [
+            "off",
+            "break",
+            "all"
+          ],
+          "default": "off",
+          "description": "Matches OpenTick's 'Next period' setting: off waits for you, break starts breaks automatically, all starts every next period automatically."
+        },
+        {
+          "key": "profile-notes",
+          "name": "Notes",
+          "type": "note",
+          "group": "notes",
+          "maxLength": 1000,
+          "placeholder": "What this schedule is useful for, or adjustments to try."
+        }
+      ],
+      "templates": [
+        {
+          "key": "custom",
+          "name": "Blank custom profile",
+          "title": "Custom profile",
+          "values": {
+            "focus-min": 25,
+            "short-min": 5,
+            "long-min": 15,
+            "long-after": "4",
+            "next-period": "off"
+          }
+        },
+        {
+          "key": "classic",
+          "name": "Classic 25 / 5",
+          "title": "Classic Pomodoro",
+          "values": {
+            "focus-min": 25,
+            "short-min": 5,
+            "long-min": 15,
+            "long-after": "4",
+            "next-period": "off"
+          }
+        },
+        {
+          "key": "deep",
+          "name": "Deep work 50 / 10",
+          "title": "Deep work",
+          "values": {
+            "focus-min": 50,
+            "short-min": 10,
+            "long-min": 25,
+            "long-after": "3",
+            "next-period": "off"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "key": "classic",
+          "title": "Classic Pomodoro",
+          "vals": {
+            "focus-min": 25,
+            "short-min": 5,
+            "long-min": 15,
+            "long-after": "4",
+            "next-period": "off"
+          },
+          "notes": "25 minutes of focused work, a 5-minute short break, and a 15-minute long break after four work blocks."
+        },
+        {
+          "key": "short-blocks",
+          "title": "Short study blocks",
+          "vals": {
+            "focus-min": 40,
+            "short-min": 8,
+            "long-min": 20,
+            "long-after": "4",
+            "next-period": "off"
+          },
+          "notes": "A shorter cycle for tasks that benefit from more frequent pauses."
+        },
+        {
+          "key": "deep-work",
+          "title": "Deep work",
+          "vals": {
+            "focus-min": 50,
+            "short-min": 10,
+            "long-min": 25,
+            "long-after": "3",
+            "next-period": "off"
+          },
+          "notes": "Longer focus blocks, with a longer recovery break after three work blocks."
+        },
+        {
+          "key": "extended-focus",
+          "title": "Extended focus",
+          "vals": {
+            "focus-min": 90,
+            "short-min": 20,
+            "long-min": 30,
+            "long-after": "2",
+            "next-period": "off"
+          },
+          "notes": "An extended schedule with a long break after two work blocks."
+        }
+      ],
+      "ui": {
+        "look": {
+          "accent": "#d65d0e",
+          "radius": "lg",
+          "density": "cozy",
+          "surface": "soft"
+        },
+        "header": {
+          "tagline": "Save reusable work / break schedules. To use a profile, copy its values into Settings → Sound & focus → Focus timer; then start the native timer below.",
+          "banner": "tint"
+        },
+        "summary": [
+          {
+            "label": "Profiles",
+            "calc": "count"
+          },
+          {
+            "label": "Average work block",
+            "calc": "avg",
+            "field": "focus-min"
+          },
+          {
+            "label": "Average short break",
+            "calc": "avg",
+            "field": "short-min"
+          }
+        ],
+        "card": {
+          "title": "{title}",
+          "subtitle": "{focus-min} min work · {short-min} min break",
+          "badge": "long-after",
+          "meta": [
+            "long-min",
+            "next-period"
+          ]
+        },
+        "views": [
+          "cards",
+          "list",
+          "table"
+        ],
+        "empty": "Add a profile to save your own work-block, break and long-break ratio."
+      }
+    }
+  ],
+  "buttons": [
+    {
+      "key": "start-timer",
+      "name": "Start / pause focus timer",
+      "icon": "timer",
+      "color": "#d65d0e",
+      "act": "timer",
+      "mode": "sticky",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 18,
+      "size": "md"
+    },
+    {
+      "key": "new-profile",
+      "name": "New Pomodoro profile",
+      "icon": "plus",
+      "act": "entry",
+      "arg": {
+        "sec": "profiles"
+      },
+      "mode": "sticky",
+      "anchor": "tr",
+      "ox": 18,
+      "oy": 18,
+      "size": "md"
+    },
+    {
+      "key": "open-profiles",
+      "name": "Open Pomodoro profiles",
+      "icon": "layers",
+      "act": "go",
+      "arg": {
+        "sec": "profiles"
+      },
+      "mode": "sticky",
+      "anchor": "tr",
+      "ox": 18,
+      "oy": 86,
+      "size": "md"
+    }
+  ]
+}
