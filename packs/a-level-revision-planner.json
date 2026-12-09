@@ -3,9 +3,9 @@
   "format": 5,
   "id": "a-level-revision-planner",
   "name": "A-level revision planner",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "JebbyCodes",
-  "description": "A complete A-level revision workspace: subjects, weekly availability, a dated revision timetable, specification topic tracking, confidence-based review intervals, exams, deadlines and weekly reviews. Optionally linked to your Classes timetable: see your lessons beside each subject and add an exam to Classes as an exam task.",
+  "description": "An A-level revision workspace that links to your existing Classes timetable, lessons, tests, exams, tasks and revision notes, alongside topic tracking and weekly planning.",
   "license": "Unlicense",
   "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
   "requires": {
@@ -33,6 +33,38 @@
             "scope": {},
             "required": false,
             "reason": "Link the task created from an entry back to that entry."
+          },
+          {
+            "id": "search_records",
+            "scope": {
+              "fields": [
+                "title",
+                "tags"
+              ]
+            },
+            "required": false,
+            "reason": "Find existing tasks by title or tags when you choose to link a revision task, test or exam."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "status",
+                "due-date",
+                "priority",
+                "tags",
+                "kind",
+                "class"
+              ]
+            },
+            "required": false,
+            "reason": "Show the title, status, due date, priority, tags, exam/homework type and linked Classes subject of tasks you link."
+          },
+          {
+            "id": "view_relationships",
+            "required": false,
+            "reason": "Show the existing tasks linked to a topic, revision session or assessment."
           }
         ]
       },
@@ -53,23 +85,83 @@
         "reason": "So the Subjects page can show your lessons from Classes beside each subject.",
         "capabilities": [
           {
-            "id": "list_records",
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "class",
+                "day",
+                "period",
+                "start",
+                "end",
+                "room",
+                "week",
+                "teacher"
+              ]
+            },
             "required": false,
-            "reason": "Show the first lessons of your timetable on a subject. The pack cannot change them."
+            "reason": "Show the class, day, period, time, room, week and teacher of lessons you link."
+          },
+          {
+            "id": "search_records",
+            "scope": {
+              "fields": [
+                "title",
+                "room",
+                "teacher"
+              ]
+            },
+            "required": false,
+            "reason": "Find existing timetable lessons by their title, room or teacher when you choose to link one."
+          },
+          {
+            "id": "link_records",
+            "required": false,
+            "reason": "Link a subject, topic or revision session to an existing lesson you choose. The timetable lesson is not changed."
+          },
+          {
+            "id": "view_relationships",
+            "required": false,
+            "reason": "Show the existing timetable lessons linked to a subject or revision session."
+          }
+        ]
+      },
+      {
+        "id": "notes",
+        "reason": "So the planner can link to and display your existing notes records when you choose.",
+        "capabilities": [
+          {
+            "id": "search_records",
+            "scope": {
+              "fields": [
+                "title",
+                "tags"
+              ]
+            },
+            "required": false,
+            "reason": "Find existing revision notes by title or tags when you choose to link them to a topic."
           },
           {
             "id": "view_record_summary",
             "scope": {
               "fields": [
                 "title",
-                "day",
-                "start",
-                "end",
-                "room"
+                "tags",
+                "updated"
               ]
             },
             "required": false,
-            "reason": "Show each lesson's class, day, times and room, and nothing else."
+            "reason": "Show the title, tags and last-updated date of revision notes you link, not their contents."
+          },
+          {
+            "id": "link_records",
+            "required": false,
+            "reason": "Link a topic to an existing revision note you choose. The note itself is not changed."
+          },
+          {
+            "id": "view_relationships",
+            "required": false,
+            "reason": "Show the existing notes linked to a topic."
           }
         ]
       }
@@ -268,16 +360,27 @@
       "related": [
         {
           "target": "lessons",
-          "show": "all",
-          "limit": 8,
           "fields": [
             "title",
+            "class",
             "day",
+            "period",
             "start",
             "end",
-            "room"
+            "room",
+            "week",
+            "teacher"
           ],
-          "title": "Your timetable"
+          "title": "Linked timetable lessons"
+        }
+      ],
+      "actions": [
+        {
+          "id": "link-existing-lesson",
+          "name": "Link an existing timetable lesson",
+          "icon": "link",
+          "op": "link_record",
+          "target": "lessons"
         }
       ]
     },
@@ -588,6 +691,16 @@
           "type": "note",
           "group": "review",
           "maxLength": 3000
+        },
+        {
+          "key": "class",
+          "name": "Class or subject in Classes",
+          "type": "reference",
+          "group": "specification",
+          "ref": {
+            "to": "classes"
+          },
+          "description": "Link this topic to the matching subject already in your Classes timetable."
         }
       ],
       "templates": [
@@ -619,14 +732,30 @@
           "id": "review-task",
           "name": "Create a topic-review task",
           "icon": "checklist",
-          "op": "create_task",
+          "op": "create_record",
           "link": true,
           "map": {
             "title": "Review: {subject} — {title}",
             "due": "{next-review}",
             "notes": "Confidence: {confidence}/5. Latest practice score: {recent-score}%.",
-            "tags": "revision"
-          }
+            "tags": "revision",
+            "class": "{class.ref}"
+          },
+          "target": "tasks"
+        },
+        {
+          "id": "link-existing-task",
+          "name": "Link an existing task, test or exam",
+          "icon": "link",
+          "op": "link_record",
+          "target": "tasks"
+        },
+        {
+          "id": "link-existing-note",
+          "name": "Link an existing revision note",
+          "icon": "link",
+          "op": "link_record",
+          "target": "notes"
         }
       ],
       "reminders": [
@@ -703,7 +832,31 @@
           "list"
         ],
         "empty": "Add topics from each specification. Use the same subject names in sessions and assessments."
-      }
+      },
+      "related": [
+        {
+          "target": "tasks",
+          "fields": [
+            "title",
+            "status",
+            "due-date",
+            "priority",
+            "tags",
+            "kind",
+            "class"
+          ],
+          "title": "Linked tasks, tests and exams"
+        },
+        {
+          "target": "notes",
+          "fields": [
+            "title",
+            "tags",
+            "updated"
+          ],
+          "title": "Linked revision notes"
+        }
+      ]
     },
     {
       "key": "sessions",
@@ -872,6 +1025,16 @@
             "field": "status",
             "equals": "Completed"
           }
+        },
+        {
+          "key": "class",
+          "name": "Class or subject in Classes",
+          "type": "reference",
+          "group": "schedule",
+          "ref": {
+            "to": "classes"
+          },
+          "description": "Link this revision session to the matching subject already in your Classes timetable."
         }
       ],
       "templates": [
@@ -914,14 +1077,30 @@
           "id": "make-task",
           "name": "Create a task for this session",
           "icon": "checklist",
-          "op": "create_task",
+          "op": "create_record",
           "link": true,
           "map": {
             "title": "Revision: {subject} — {title}",
             "due": "{session-date}",
             "notes": "{topic} · {method} · {duration} minutes at {start-time}.",
-            "tags": "revision"
-          }
+            "tags": "revision",
+            "class": "{class.ref}"
+          },
+          "target": "tasks"
+        },
+        {
+          "id": "link-existing-task",
+          "name": "Link an existing revision task",
+          "icon": "link",
+          "op": "link_record",
+          "target": "tasks"
+        },
+        {
+          "id": "link-existing-lesson",
+          "name": "Link an existing timetable lesson",
+          "icon": "link",
+          "op": "link_record",
+          "target": "lessons"
         }
       ],
       "ui": {
@@ -989,7 +1168,37 @@
           "list"
         ],
         "empty": "Create sessions from your available study windows. Use the templates to add common session types quickly."
-      }
+      },
+      "related": [
+        {
+          "target": "tasks",
+          "fields": [
+            "title",
+            "status",
+            "due-date",
+            "priority",
+            "tags",
+            "kind",
+            "class"
+          ],
+          "title": "Linked revision tasks"
+        },
+        {
+          "target": "lessons",
+          "fields": [
+            "title",
+            "class",
+            "day",
+            "period",
+            "start",
+            "end",
+            "room",
+            "week",
+            "teacher"
+          ],
+          "title": "Linked timetable lessons"
+        }
+      ]
     },
     {
       "key": "assessments",
@@ -1187,14 +1396,16 @@
           "id": "prep-task",
           "name": "Create a preparation task",
           "icon": "checklist",
-          "op": "create_task",
+          "op": "create_record",
           "link": true,
           "map": {
             "title": "Prepare: {subject} — {title}",
             "due": "{event-date}",
             "notes": "{type} · {paper-unit}. {preparation-notes}",
-            "tags": "assessment"
-          }
+            "tags": "assessment",
+            "class": "{class.ref}"
+          },
+          "target": "tasks"
         },
         {
           "id": "class-exam",
@@ -1211,6 +1422,13 @@
             "kind": "exam",
             "class": "{class.ref}"
           }
+        },
+        {
+          "id": "link-existing-assessment",
+          "name": "Link an existing test or exam",
+          "icon": "link",
+          "op": "link_record",
+          "target": "tasks"
         }
       ],
       "reminders": [
@@ -1291,7 +1509,22 @@
           "list"
         ],
         "empty": "Add exam papers, mocks, practicals and coursework deadlines."
-      }
+      },
+      "related": [
+        {
+          "target": "tasks",
+          "fields": [
+            "title",
+            "status",
+            "due-date",
+            "priority",
+            "tags",
+            "kind",
+            "class"
+          ],
+          "title": "Linked existing tasks, tests and exams"
+        }
+      ]
     },
     {
       "key": "weekly-reviews",
