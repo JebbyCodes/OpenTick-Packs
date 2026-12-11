@@ -27,21 +27,24 @@ The **code** (like `K7QM-3XRD`) is worked out from the id, so it never changes a
 - `npm run icons:check`: a compiled icon pack matches its `sources/` folder;
 - for a bundle: every pack it lists exists and passes, the file is named after the id, and `version` goes up when it changes.
 
-**Performance check.** The pack is installed into a real OpenTick in a headless browser, with the processor slowed down about four times (a mid-range phone), and compared with the same app without it:
+**Performance check.** The pack is installed into a real OpenTick in a headless browser, once as a desktop window and once as a phone-sized screen, with the processor slowed down about four times (a mid-range phone). Before anything is measured it is filled the way a person fills it: up to 100 entries in each section (about 300 in all for a pack with several sections), your own 250 tasks and 80 notes, related records linked to entries, your buttons pressed, your extra fields filled in. The app is then closed and reopened from what it saved, and compared, in pairs that take turns to go first, with the same app and the same tasks and notes without the pack. Drawing is timed until the browser has had a frame to show it, not only until the JavaScript finished.
 
 | What | ⚠️ look at it | ❌ fails |
 | --- | --- | --- |
-| Extra start-up time | 80 ms | 300 ms |
+| Extra start-up time (with the pack's entries and your own tasks and notes in it) | 150 ms | 300 ms |
 | Extra memory | 10 MB | 40 MB |
-| First time each section is drawn | 250 ms | 900 ms |
-| Redrawing a section | 150 ms | 500 ms |
+| First time each section is drawn | 400 ms | 900 ms |
+| Redrawing a section | 350 ms | 500 ms |
 | Elements on the screen in one section | 4,000 | 12,000 |
-| Switching to one of your themes | 120 ms | 400 ms |
+| Opening an entry (its form, related records and buttons) | 250 ms | 900 ms |
+| Switching to one of your themes (beyond what any theme switch costs) | 120 ms | 400 ms |
 | Drawing your quick buttons | 30 ms | 120 ms |
 | Opening a task with your extra fields | 60 ms | 250 ms |
 | Switching on one of your icon sets | 200 ms | 700 ms |
 
 It also fails the pack for **any error** on the page or in the console, for the app trying to **go online**, for a section that **draws nothing**, for a theme that does not really change the colours, for an icon set that changes none of the icons it says it replaces (or adds icons that cannot be used), and for buttons or extra fields that do not show up once the permission they ask for is given. Most packs are far below every limit; if yours is over, too many entries or fields in one section is the usual cause.
+
+**A limit only fails the pack when most of the repeated runs are over it** (a slow moment on a shared machine is not a heavy pack); otherwise the result is **❔ inconclusive**. Inconclusive is also what you get when the check could not tell for a reason that is not the pack's: OpenTick itself cannot read back the data it saved, it already shows an error with no pack at all, or the browser or the machine failed. The comment says which, and an inconclusive result is neither a pass nor a fail of your pack.
 
 Both checks run when you open a pull request and comment with what they found. If one fails, fix the file on the same branch and they run again. On a first pull request from someone new, GitHub asks a maintainer to approve the run first.
 

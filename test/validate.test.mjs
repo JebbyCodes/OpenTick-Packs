@@ -7,13 +7,13 @@ const sb = sandbox(), run = (...a) => { const r = sb.node('validate.mjs', ...a);
 const edit = (id, fn) => { const p = sb.json(`packs/${id}.json`); fn(p); sb.write(`packs/${id}.json`, JSON.stringify(p, null, 2) + '\n'); };
 
 { const r = run(); assert.equal(r.status, 0, r.out); assert.match(r.md, /passed/); assert.equal(r.json.packs.length, NP); assert.equal(r.json.bundles.length, NB); assert.ok(r.json.bundles.every(b => /^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(b.code)), 'bundles have codes too'); assert.ok(r.json.packs.every(p => /^[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(p.code))); }
-{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.match(r.md, /No pack or bundle files changed/); assert.deepEqual(r.json.perfTargets, [], 'nothing changed, nothing to measure'); }
+{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.match(r.md, /No pack or bundle files changed/); assert.deepEqual(r.json.perfTargets, [], 'nothing changed, nothing to measure'); assert.deepEqual(r.json.perfBundles, [], 'no bundle to measure either'); }
 // changing a published pack without raising its version (the versions are read from the pack, so bumping a bundled pack never breaks this test)
 const cur = sb.json('packs/study-planner.json').version, next = cur.replace(/(\d+)$/, n => +n + 1), esc = v => v.replace(/\./g, '\\.');
 edit('study-planner', p => { p.description = 'Topics to learn and revise, now with an even better description.'; });
 { const r = run('--base', 'HEAD'); assert.equal(r.status, 1, r.out); assert.match(r.md, new RegExp(`already published as version ${esc(cur)}\\. Raise "version" \\(to ${esc(next)}`)); assert.match(r.md, /❌/); assert.deepEqual(r.json.changed, ['study-planner']); }
 edit('study-planner', p => { p.version = next; });
-{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.match(r.md, /`study-planner` \| `HN6G-1CE5`/, 'the comment shows the code'); assert.deepEqual(r.json.perfTargets, ['study-planner']); assert.ok(!/garden-journal/.test(r.md), 'only what changed is listed'); }
+{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.match(r.md, /`study-planner` \| `HN6G-1CE5`/, 'the comment shows the code'); assert.deepEqual(r.json.perfTargets, ['study-planner']); assert.deepEqual(r.json.perfBundles, r.json.bundles.filter(b => /study-planner/.test(sb.read(`bundles/${b.id}.json`))).map(b => b.id), 'a bundle that holds the changed pack is measured with it'); assert.ok(!/garden-journal/.test(r.md), 'only what changed is listed'); }
 edit('study-planner', p => { p.version = '0.9.0'; }); { const r = run('--base', 'HEAD'); assert.equal(r.status, 1); assert.match(r.md, new RegExp(`already published as version ${esc(cur)}`)); }
 edit('study-planner', p => { p.version = next; p.author = 'Someone Else'; }); { const r = run('--base', 'HEAD'); assert.equal(r.status, 0); assert.match(r.md, /author changed from “OpenTick” to “Someone Else”/); }
 sb.reset();
@@ -59,7 +59,7 @@ sb.reset();
 sb.reset();
 // the machinery changed, not a pack: everything is measured again; and a stranger may not change it
 sb.write('site/app.js', sb.read('site/app.js') + '\n// changed\n');
-{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.equal(r.json.perfTargets.length, NP + 1, 'every pack is measured when the machinery changes (those of the library and the new one)'); }
+{ const r = run('--base', 'HEAD'); assert.equal(r.status, 0, r.out); assert.equal(r.json.perfTargets.length, NP + 1, 'every pack is measured when the machinery changes (those of the library and the new one)'); assert.equal(r.json.perfBundles.length, NB, 'and so is every bundle'); }
 { const r = run('--base', 'HEAD', '--strict-scope'); assert.equal(r.status, 1); assert.match(r.md, /site\/app\.js: a pull request from outside the maintainers may only change files in packs\/ and bundles\//); }
 sb.reset();
 // deleting a pack, and files that do not belong in packs/
@@ -70,7 +70,7 @@ sb.write('packs/broken.json', '{ nope'); { const r = run(); assert.equal(r.statu
 // bundles: a list of packs of this library, with a code of its own
 const bundleFile = (id, over = {}) => JSON.stringify({ opentick: 'bundle', format: 1, id, name: 'Test kit', version: '1.0.0', author: 'OpenTick', license: 'Unlicense', description: 'Two packs that go well together.', tags: ['test'], packs: [{ id: 'calm-themes', note: 'Colours' }, { id: 'study-planner', note: 'A section' }], ...over }, null, 2) + '\n';
 { sb.write('bundles/test-kit.json', bundleFile('test-kit'));
-  const r = run('--base', 'HEAD', '--strict-scope'); assert.equal(r.status, 0, r.out); assert.match(r.md, /`test-kit` \| `[0-9A-Z]{4}-[0-9A-Z]{4}`/, 'a new bundle gets its code in the comment'); assert.deepEqual(r.json.changedBundles, ['test-kit']); assert.deepEqual(r.json.perfTargets, [], 'a bundle is only a list: nothing to measure'); assert.equal(r.json.bundles.length, NB + 1);
+  const r = run('--base', 'HEAD', '--strict-scope'); assert.equal(r.status, 0, r.out); assert.match(r.md, /`test-kit` \| `[0-9A-Z]{4}-[0-9A-Z]{4}`/, 'a new bundle gets its code in the comment'); assert.deepEqual(r.json.changedBundles, ['test-kit']); assert.deepEqual(r.json.perfTargets, [], 'no pack changed'); assert.deepEqual(r.json.perfBundles, ['test-kit'], 'the changed bundle is measured, installed whole'); assert.equal(r.json.bundles.length, NB + 1);
   sb.git('add', '-A'); sb.git('commit', '-qm', 'bundle'); }
 { sb.write('bundles/test-kit.json', bundleFile('test-kit', { description: 'Two packs that go well together, now described better.' })); const r = run('--base', 'HEAD'); assert.equal(r.status, 1, r.out); assert.match(r.md, /This bundle is already published as version 1\.0\.0\. Raise "version"/); }
 sb.reset();

@@ -26,7 +26,7 @@ OpenTick only contacts the library when you press one of those buttons (or turn 
 Send a pull request with one file, `packs/<id>.json` (or `bundles/<id>.json`). See **[CONTRIBUTING.md](CONTRIBUTING.md)**: the GitHub website is enough, no Git needed. How to make every kind of pack is in **[docs/](docs/README.md)**. Every pull request gets two automatic checks, and a human review:
 
 1. **Check packs.** OpenTick's own code reads the file and nothing may need changing, plus the library's rules (licence, version, size, readable themes, no personal data).
-2. **Performance check.** The pack is installed into a real OpenTick in a headless browser on a slowed-down processor, and start-up time, memory, drawing time and errors are compared with the same app without it.
+2. **Performance check.** The pack is installed into a real OpenTick in a headless browser (a desktop and a phone-sized screen, on a slowed-down processor), filled with realistic data, and start-up time, memory, drawing time and errors are compared with the same app without it. When the check cannot tell whether the pack or something else is at fault, it says so (❔ inconclusive) instead of failing the pack.
 
 When it is merged the library is rebuilt and the pack's code works everywhere within a few minutes.
 

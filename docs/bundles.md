@@ -46,7 +46,7 @@ The checks insist that:
 - the licence is one the library allows;
 - text that looks like personal data is flagged for the reviewer.
 
-A bundle is only a list, so it is not measured for speed; the packs in it are.
+A bundle is only a list, but it is measured too: the performance check installs all of its packs together (the way a person who takes the whole bundle gets them), so a bundle is judged on what the packs do to the app side by side. The packs in it are also measured one by one.
 
 ## Good bundles
 

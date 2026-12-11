@@ -90,8 +90,11 @@ export async function run(argv = process.argv.slice(2)) {
   const shown = opt.base ? lib.packs.filter(p => changedPacks.includes(p.id)) : lib.packs, shownB = opt.base ? lib.bundles.filter(b => changedBundles.includes(b.id)) : lib.bundles;
   const all = [...lib.packs.map(p => ['packs', p]), ...lib.bundles.map(b => ['bundles', b])];
   const errorsAll = problems.length + all.reduce((n, [, p]) => n + p.errors.length, 0);
-  // what the performance check should look at: the changed packs, or everything when only the machinery changed (a bundle is only a list: nothing to measure)
+  // what the performance check should look at: the changed packs, or everything when only the machinery changed. A bundle is measured too, installed whole (all of its
+  // packs together): the bundles that changed, and the bundles that contain a changed pack.
   const perfTargets = opt.base ? (changedPacks.length ? changedPacks : changedBundles.length ? [] : otherChanged.length ? lib.packs.map(p => p.id) : []) : lib.packs.map(p => p.id);
+  const holdsChangedPack = b => !!b.row && b.row.packs.some(id => changedPacks.includes(id));
+  const perfBundles = opt.base ? (changedPacks.length || changedBundles.length ? lib.bundles.filter(b => changedBundles.includes(b.id) || holdsChangedPack(b)).map(b => b.id) : otherChanged.length ? lib.bundles.map(b => b.id) : []) : lib.bundles.map(b => b.id);
 
   // ---- the report ----
   const lines = [`## ${errorsAll ? '❌' : '✅'} Pack check: ${errorsAll ? errorsAll + ' problem' + (errorsAll === 1 ? '' : 's') + ' to fix' : 'passed'}`, '', `Checked with OpenTick ${mdText(app.version)}, which reads the files exactly as the app does.`, ''];
@@ -118,7 +121,7 @@ export async function run(argv = process.argv.slice(2)) {
   if (warn.length || notes.length) { lines.push('### For the reviewer', ''); for (const [dir, p] of warn) for (const t of p.warnings) lines.push(`- **${dir}/${mdText(p.id)}.json:** ${mdText(t)}`); for (const n of notes) lines.push(`- ${n}`); lines.push(''); }
   if (!opt.base) lines.push(`${plural(lib.packs.length, 'pack')}${lib.bundles.length ? ' and ' + plural(lib.bundles.length, 'bundle') : ''} checked.`, '');
   const md = lines.join('\n');
-  const json = { ok: !errorsAll, version: app.version, errors: errorsAll, problems, changed: changedPacks, changedBundles, perfTargets,
+  const json = { ok: !errorsAll, version: app.version, errors: errorsAll, problems, changed: changedPacks, changedBundles, perfTargets, perfBundles,
     packs: lib.packs.map(p => ({ id: p.id, code: p.row ? p.row.code : '', ok: p.ok && !p.errors.length, errors: p.errors, warnings: p.warnings })),
     bundles: lib.bundles.map(b => ({ id: b.id, code: b.row ? b.row.code : '', ok: b.ok && !b.errors.length, errors: b.errors, warnings: b.warnings })) };
   mkdirSync(resolve(ROOT, opt.report), { recursive: true });
