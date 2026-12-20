@@ -170,3 +170,18 @@ textarea,.fld input[type=text],.rvreport input,.rvreport select,.d select{font:i
 .fld{display:block;margin:0 0 12px}.fld>span{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}.chk{display:block;margin:0 0 12px;font-size:14px}
 .note.bad{color:var(--bad)}.note.warn{border-left:4px solid var(--acc);padding:6px 12px;background:var(--soft);color:var(--text)}
 #acct[aria-haspopup]{min-height:36px;padding:5px 14px;font-size:14px}.sure{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* the early-stage notice under the top bar, on every page */
+.disclaimer{background:color-mix(in srgb,var(--accent,#e09f00) 16%,var(--bg,transparent));border-bottom:1px solid color-mix(in srgb,var(--accent,#e09f00) 40%,var(--line));font-size:13px;line-height:1.45}
+.disclaimer .wrap{padding-top:7px;padding-bottom:7px}
+.disclaimer a{color:inherit;text-decoration:underline;white-space:nowrap}
+
+/* Pictures of a pack (shots.js, docs/screenshots.md) */
+.card .thumb{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--hover);margin:0 0 10px}
+.shot{margin:14px 0;display:flex;flex-direction:column;gap:8px}
+.shot-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.shot-t{font:inherit;font-size:14px;padding:5px 12px;min-height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+.shot-t[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.shot-img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--hover)}
+.shot figcaption{margin:0}
+@media (prefers-reduced-motion:no-preference){.card .thumb{transition:opacity .2s}}

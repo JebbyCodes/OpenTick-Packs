@@ -107,9 +107,15 @@ export function inspectPack(file, bytes, parse, tools = {}) {
   const pd = personalData(allStrings(proseOf(raw))); if (pd.length) w('It contains what looks like personal data: ' + pd.join('; ') + '. Packs must not contain anyone’s personal details.');
   const links = allStrings(raw.sections || []).filter(s => /^https?:\/\//i.test(s)).length; if (links) w(`${links} link(s) in the entries: the reviewer will look at where they lead.`);
   const entries = p.sections.reduce((n, s) => n + s.entries.length, 0);
+  // format 6 (OpenTick 0.11): panels, a kit for drawings, theme extras. A panel with its own code is allowed, and a reviewer is told to read it: it runs in a sandbox with no network,
+  // but it is still code somebody wrote. Everything else is data.
+  const panels = p.panels || [], codePanels = panels.filter(x => !x.embed), kit = p.draw ? (p.draw.palettes || []).length + (p.draw.papers || []).length + (p.draw.stencils || []).length : 0, looks = p.themes.filter(t => t.look).length;
+  if (codePanels.length) w(`${codePanels.length} panel(s) run their own code (${codePanels.map(x => x.name).join(', ')}). It runs in a sandbox without internet and only does what the pack's permissions allow, but the reviewer reads every line before publishing.`);
+  if (codePanels.length && !(p.permissions && Object.keys(p.permissions).length) && !(raw.permissions && Object.keys(raw.permissions).length)) w('The code of a panel can only use what the pack asks permission for, and this pack asks for nothing: check that the panel is meant to work without any data.');
   const row = errors.length ? null : {
     code: codeFor(id), id, file, name: p.name, version: p.version, author: p.author, description: p.description, license: p.license, sections: p.sections.length, themes: p.themes.length, entries, tags: tags || [],
     ...(sets.icons.length ? { icons: sets.icons.length } : {}), ...(sets.extras.length ? { extras: sets.extras.length } : {}), ...(sets.buttons.length ? { buttons: sets.buttons.length } : {}),
+    ...(panels.length ? { panels: panels.length } : {}), ...(codePanels.length ? { codePanels: codePanels.length } : {}), ...(kit ? { draw: kit } : {}), ...(looks ? { looks } : {}), ...(Number(raw.format) ? { format: Number(raw.format) } : {}),
     size: bytes.length, sha256: sha256(bytes),
   };
   return { id, ok: !errors.length, errors, warnings, row, pack: p };

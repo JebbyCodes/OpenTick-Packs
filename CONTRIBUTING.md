@@ -2,6 +2,8 @@
 
 A pack is one small file that adds something to OpenTick: a ready-made **section** (a reading list, a plant journal, a study planner…), a **theme**, a set of **icons**, extra **fields** on tasks and notes, or round quick **buttons**. A **bundle** is a short list of packs that belong together. Anyone can send one. It is checked automatically, reviewed, and then published with a **code** that people type into OpenTick.
 
+> **Early stage: updates may introduce breaking changes.** OpenTick Packs is still evolving quickly. Until a 2.0 release, a new version can change the pack format, the permission names, the code format, the library index or what a section, theme or bundle looks like, without a long deprecation period. A pack that works today may need updating, or stop working, after an update: read the [changelog](CHANGELOG.md) before updating, and pin the versions you depend on.
+
 You do not need to write code, and you do not need to know Git: the GitHub website is enough.
 
 The complete reference, one page for each kind of pack, is in **[docs/](docs/README.md)**. This page is the short route from "I made something" to "it is in the library".

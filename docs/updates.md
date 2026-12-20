@@ -10,8 +10,11 @@ A pack's id says which pack it is. When a newer version arrives, OpenTick lines 
 - A **field** is matched by its `key` (or, failing that, by name and type).
 - A starter **entry** with a `key` the person does not have yet is added. Entries they already have are never touched.
 - **Extra fields on tasks and notes, icon sets and buttons** are matched by their `key` too.
+- **Panels** (format 6) are matched by their `id`, and a **drawing kit** by the `id` of each palette, paper and stencil.
 
 **What stays:** their entries and everything typed in them, their own fields, their choice of view, sort and grouping (kept whenever they changed it away from what the pack had set), their theme choice, their icon-set choice, the position of their buttons, and their permission decisions. A section or field the new version no longer has is **kept as theirs**.
+
+**A panel with code is never switched on by an update.** The person's decision to run it is kept for *exactly that code*, on that device. When an update changes a panel's `html`, `css` or `js` (or adds a panel with code), the update screen says so (*"The code of the panel “Counter” changed: it is switched off until you look at it and turn it on again"*) and the panel stays off until the person turns it on again. An update that only changes a panel's name or place keeps it on. Updates that are installed without asking never turn code on either.
 
 Before anything is changed the update screen lists, in plain words, what is new, what changed and what is not in this version any more, and asks for any new permission separately. Nothing is added that was not shown.
 
@@ -21,6 +24,7 @@ Before anything is changed the update screen lists, in plain words, what is new,
 2. **Raise `version`**. The library's checks insist, and it is what tells people there is something new.
 3. Add new starter entries with new `key`s if you want existing users to receive them. Changing an existing entry's text does not change the copy they have.
 4. If you start using something from a newer format, raise `format` and `requires.app`.
+5. **Never change a panel's `id`**, or the person has to turn it on again whatever the code says, and keep a drawing kit's `id`s the same so people's choices still line up.
 
 Removing a field from a pack is safe: people keep it, and what they typed in it.
 

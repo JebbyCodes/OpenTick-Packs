@@ -1,15 +1,15 @@
 {
   "opentick": "pack",
-  "format": 5,
+  "format": 6,
   "id": "a-level-revision-planner",
   "name": "A-level revision planner",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "JebbyCodes",
-  "description": "An A-level revision workspace that links to your existing Classes timetable, lessons, tests, exams, tasks and revision notes, alongside topic tracking and weekly planning.",
+  "description": "An A-level revision workspace that takes its subjects straight from your Classes timetable (add a class and the subject appears, rename it and it follows), and links your lessons, tests, exams, tasks and revision notes to topic tracking and weekly planning.",
   "license": "Unlicense",
   "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
   "requires": {
-    "app": "0.10.2"
+    "app": "0.11.0"
   },
   "tags": [
     "study",
@@ -164,6 +164,29 @@
             "reason": "Show the existing notes linked to a topic."
           }
         ]
+      },
+      {
+        "id": "classes",
+        "reason": "So the Subjects page can take its subjects from your Classes timetable, and the other pages can fill in the subject name.",
+        "capabilities": [
+          {
+            "id": "list_records",
+            "required": false,
+            "reason": "List your classes so each one can become a subject."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "room",
+                "teacher"
+              ]
+            },
+            "required": false,
+            "reason": "Read each class’s name, usual room and teacher. Nothing in Classes is ever changed."
+          }
+        ]
       }
     ]
   },
@@ -226,7 +249,23 @@
           "ref": {
             "to": "classes"
           },
-          "description": "Optional. Pick the matching class from Classes. Nothing is read: OpenTick only shows its name."
+          "description": "Set by “Update from Classes”: each class in your timetable becomes a subject. You can also pick one yourself."
+        },
+        {
+          "key": "class-room",
+          "name": "Usual room",
+          "type": "text",
+          "group": "course",
+          "maxLength": 40,
+          "description": "Kept in step with the class in Classes."
+        },
+        {
+          "key": "class-teacher",
+          "name": "Teacher",
+          "type": "text",
+          "group": "course",
+          "maxLength": 80,
+          "description": "Kept in step with the class in Classes."
         },
         {
           "key": "subject-code",
@@ -381,6 +420,21 @@
           "icon": "link",
           "op": "link_record",
           "target": "lessons"
+        }
+      ],
+      "sync": [
+        {
+          "id": "from-classes",
+          "name": "Update from Classes",
+          "from": "classes",
+          "into": "class",
+          "map": {
+            "title": "{title}",
+            "class-room": "{room}",
+            "class-teacher": "{teacher}"
+          },
+          "update": true,
+          "auto": true
         }
       ]
     },
@@ -700,7 +754,7 @@
           "ref": {
             "to": "classes"
           },
-          "description": "Link this topic to the matching subject already in your Classes timetable."
+          "description": "Pick the subject from your Classes timetable. The Subject field then fills itself in and follows the class if you rename it."
         }
       ],
       "templates": [
@@ -855,6 +909,15 @@
             "updated"
           ],
           "title": "Linked revision notes"
+        }
+      ],
+      "sync": [
+        {
+          "id": "subject-from-class",
+          "via": "class",
+          "map": {
+            "subject": "{title}"
+          }
         }
       ]
     },
@@ -1034,7 +1097,7 @@
           "ref": {
             "to": "classes"
           },
-          "description": "Link this revision session to the matching subject already in your Classes timetable."
+          "description": "Pick the subject from your Classes timetable. The Subject field then fills itself in and follows the class if you rename it."
         }
       ],
       "templates": [
@@ -1198,6 +1261,15 @@
           ],
           "title": "Linked timetable lessons"
         }
+      ],
+      "sync": [
+        {
+          "id": "subject-from-class",
+          "via": "class",
+          "map": {
+            "subject": "{title}"
+          }
+        }
       ]
     },
     {
@@ -1238,7 +1310,7 @@
           "ref": {
             "to": "classes"
           },
-          "description": "Optional. Pick the class this assessment belongs to."
+          "description": "Pick the subject from your Classes timetable. The Subject field then fills itself in and follows the class if you rename it."
         },
         {
           "key": "exam-board",
@@ -1523,6 +1595,15 @@
             "class"
           ],
           "title": "Linked existing tasks, tests and exams"
+        }
+      ],
+      "sync": [
+        {
+          "id": "subject-from-class",
+          "via": "class",
+          "map": {
+            "subject": "{title}"
+          }
         }
       ]
     },

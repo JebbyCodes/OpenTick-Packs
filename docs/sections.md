@@ -109,9 +109,63 @@ Fields without a group come first in the entry form, then each group in its own 
 
 `vals` is keyed by field `key`. Entries are optional, and a pack of empty sections is often best. When there are entries, keep them few and obviously made up or in the public domain, and never include real people's details. An entry's `key` lets an update add *new* starter entries without touching the ones people have. Links to people are never part of a pack.
 
+## The sections a pack can reach (format 6)
+
+Since format 5 a pack can read and change **every section of OpenTick** through [permissions](permissions.md), actions, related panels, reference fields and [panels](panels.md). Format 6 adds the sections that were still out of reach, so the sections that were still out of reach are now added. The earlier ones (tasks, notes, habits, projects, classes, lessons, lists and the rest) are in [Format 5](format-5.md); these are new:
+
+| Target | What it is | Fields (read only unless marked) | A pack can |
+| --- | --- | --- | --- |
+| `focus` | The **Focus timer itself**: one record, "Focus timer" | `state`, `seconds-left`, `total-seconds`, `sessions-today`, `minutes-today` (read only); `mode`, `running`, `command`, `task`, `focus-minutes`, `short-minutes`, `long-minutes`; for a logged session `minutes`, `date` | read the clock, start and pause it (`running`), skip or reset it (`command`: `skip` or `reset`), change its lengths, point it at a task, **log a finished session** (`create_record`). Shown live by the [`focus.timer` embed](panels.md#focustimer-the-real-focus-timer). |
+| `calendar` | Everything on the calendar, as records | `title`, `date`, `start`, `end`, `kind`, `source` | read, link |
+| `stats` | The numbers of the Statistics page | `tasks-done`, `tasks-open`, `tasks-overdue`, `focus-minutes`, `focus-sessions`, `habit-check-ins` | read, link |
+| `history` | The History page (what happened, and when) | `action`, `kind`, `date`, `time` | read, link |
+| `boards` | Kanban boards | `title` (can be changed), `columns`, `cards`, `move-card` (can be set) | read, rename, **move a card** by setting `move-card` to `<task id> \| <column name>` (a card moved to a finished column is ticked off) |
+| `daysoff` | Days off and cancelled lessons | `title`, `from`, `to`, `lesson`, `date`, `color` (all can be set); `kind` | read, make, change and delete |
+| `drawings` | The drawings made in notes | see [Drawing](drawing.md#the-drawings-section) | read, make, change and delete; the picture and strokes need `view_record_details` |
+| `files` | Files attached to tasks and notes | `title`, `type`, `size`, `added`, `attached-to` | read, link. **Never the contents of a file.** |
+| `tags` | The tags the person uses | `title`, `color` (can be set); `uses` | read, make, rename, recolour and delete |
+| `settings` | A short, safe list of **preferences** | `theme`, `time-format`, `week-start`, `date-style`, `spacing`, `reduce-effects`, `sound`, `volume` (all can be set); `title` | read and change **only these**. Never keys, passwords, sync, encryption or anything about an account. |
+
+As everywhere, **a pack can do only what the person allowed**: each target has its own capabilities (listed in [Permissions](permissions.md#asking)) and the person decides one by one. Naming one of these targets makes a pack format 6.
+
+## Keeping a section in step (format 6)
+
+Some sections are really a **copy of another one**: a *Subjects* section with one entry for every class, a *Reading list* with one entry for every book in a library. A section can say so with `sync`, and OpenTick then keeps it up to date: **add a class and a subject appears; rename the class and the subject follows**.
+
+```json
+"sync": [
+  { "id": "from-classes", "name": "Update from Classes", "from": "classes", "into": "class",
+    "map": { "title": "{title}", "short-name": "{short}", "room": "{room}" }, "update": true, "auto": true }
+]
+```
+
+| Key | Meaning |
+| --- | --- |
+| `id`, `name` | A stable id (24 characters) and the label of the button *Update from Classes* in the section. Up to **4** rules per section. |
+| `from` | The section to read: `classes`, `tasks`, `habits`, … any section a pack can reach, or a slot (whatever section the person chose). |
+| `into` | The `key` of a **reference field of this section** whose `ref.to` is `from`. Each entry points back at its record, so it is found again and never made twice. |
+| `map` | What to fill: field key (or `title`) → text with `{field}` of the source record in it. Up to 12 fields. A `calculated` or `reference` field cannot be filled. `title` is `{title}` if you leave it out. |
+| `update` | Refresh the mapped fields when the source changes (default `true`). `false` = only add. |
+| `auto` | Run by itself whenever the source changes (default `true`). The button always works. |
+
+A second kind of rule fills an entry from the record **its own reference field points at**: a *lookup*.
+
+```json
+{ "id": "subject-from-class", "via": "class", "map": { "subject": "{title}" } }
+```
+
+When an entry's `class` is chosen its `subject` is that class's name, and **follows a rename**. `via` is the key of a reference field; `from` is taken from it.
+
+Rules you can rely on:
+
+- **It reads through the pack's own permissions**: `list_records` and `view_record_summary` on the section it reads, for the fields in `map`. A pack not allowed to read Classes gets nothing and the button says why. A rule whose permissions the pack does not ask for is **left out with a warning**.
+- **Nothing is ever deleted by it.** A class that is gone leaves its entry where it is. An entry the person deleted is **not made again by itself** (only the button brings it back).
+- A `{field}` the source does not have is left out with a warning (OpenTick knows the fields of every section above).
+- The [A-level revision planner](../packs/a-level-revision-planner.json) uses both kinds: its *Subjects* are kept in step with the person's Classes, and the *Topic tracker*, the *Revision timetable* and *Exams and deadlines* each take their subject from the class chosen.
+
 ## Actions, related entries and reminders
 
-A pack is data, so it can never *run* anything. A section can *declare* things that OpenTick then does for it, only as far as the person has allowed, and only when something they did triggers it. See [Permissions](permissions.md) for how access works. The [Reading tracker](../packs/reading-tracker.json) is a complete example.
+A pack is data, so a section can never *run* anything (the one exception is an opt-in [panel with code](panels.md#panels-with-code), which is not part of a section). A section can *declare* things that OpenTick then does for it, only as far as the person has allowed, and only when something they did triggers it. See [Permissions](permissions.md) for how access works. The [Reading tracker](../packs/reading-tracker.json) is a complete example.
 
 ### Actions (up to 8 per section)
 

@@ -1,0 +1,98 @@
+{
+  "opentick": "pack",
+  "format": 6,
+  "id": "example-theme",
+  "name": "Example: theme with extras",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A small, complete example of what a theme can change besides its colours (format 6): the typefaces, a sound, the layout, the glass, the colours of the words you type in a task and the colours of new drawings.",
+  "requires": {
+    "app": "0.11.0"
+  },
+  "tags": [
+    "example",
+    "theme"
+  ],
+  "themes": [
+    {
+      "name": "Quiet glass",
+      "base": "glass",
+      "vars": {
+        "--bg": "#eef2fb",
+        "--side": "#e6ecf8",
+        "--text": "#14171f",
+        "--muted": "#566079",
+        "--line": "#cfd8ec",
+        "--hover": "#dfe7f7",
+        "--sel": "#cdd9f5",
+        "--acc": "#2e5be0",
+        "--on-acc": "#ffffff",
+        "--red": "#c0392b",
+        "--card": "#f6f8fd"
+      },
+      "font": {
+        "ui": "rounded",
+        "text": "readable",
+        "code": "mono",
+        "lh": 110
+      },
+      "sounds": {
+        "done": [
+          [
+            784,
+            0,
+            0.12,
+            "sine",
+            0.6,
+            0
+          ],
+          [
+            1175,
+            0.1,
+            0.22,
+            "sine",
+            0.5,
+            1
+          ]
+        ]
+      },
+      "layout": {
+        "rows": "airy",
+        "radius": 16,
+        "sidebar": "right",
+        "sidebarWidth": 280
+      },
+      "glass": {
+        "blur": 28,
+        "tint": 35,
+        "sat": 140,
+        "edge": 60,
+        "shine": 40,
+        "wall": [
+          "#a8c8ff",
+          "#f1b9ff",
+          "#8df0d6"
+        ]
+      },
+      "kw": {
+        "date": "#2e5be0",
+        "time": "#0b8f6d",
+        "prio": "#c2410c",
+        "tag": "#7c3aed"
+      },
+      "draw": {
+        "palette": [
+          "#1b1b1b",
+          "#2e5be0",
+          "#c2410c",
+          "#0b8f6d",
+          "#7c3aed"
+        ],
+        "paper": "dots",
+        "paperColor": "#fffdf5",
+        "width": 3
+      }
+    }
+  ]
+}

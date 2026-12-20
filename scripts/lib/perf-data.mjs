@@ -84,7 +84,7 @@ export function pageGenerate(o) {
       case 'number': {
         let lo = f.min == null ? null : f.min, hi = f.max == null ? null : f.max, x;
         const range = /minute|mins|duration|time/.test(hint) ? [5, 120] : /page/.test(hint) ? [80, 900] : /serv|portion|people/.test(hint) ? [1, 8] : /year/.test(hint) ? [1980, 2026] : /price|cost|amount|budget|spend/.test(hint) ? [2, 250] : /hour/.test(hint) ? [1, 40] : [0, 100];
-        lo = lo == null ? range[0] : lo; hi = hi == null ? Math.max(lo, range[1]) : hi; if (hi < lo) hi = lo;
+        lo = lo == null ? range[0] : lo; hi = hi == null ? Math.max(lo, range[1]) : (o.tidy ? Math.max(lo, Math.min(hi, range[1] * 3)) : hi); if (hi < lo) hi = lo; // (o.tidy: a field that allows 20000 pages is filled with the pages of a real book, for a picture)
         x = lo + rnd() * (hi - lo); return f.int || /page|year|serv|minute|count|number|^no\b/.test(hint) ? Math.round(x) : Math.round(x * 100) / 100;
       }
       case 'date': { const lo = f.min === 'today' ? nowMs : f.min ? Date.parse(f.min) : nowMs - 120 * dayMs, hi = f.max === 'today' ? nowMs : f.max ? Date.parse(f.max) : nowMs + 90 * dayMs; return iso(lo + rnd() * Math.max(0, hi - lo)); }

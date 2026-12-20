@@ -1,0 +1,150 @@
+{
+  "opentick": "pack",
+  "format": 6,
+  "id": "example-panels",
+  "name": "Example: panels",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A small, complete example of panels (format 6): the real Focus timer on top of the Focus page, a live list of your next tasks on the Tasks page, and a little panel with code that counts your tasks and adds one when you press a button.",
+  "requires": {
+    "app": "0.11.0"
+  },
+  "tags": [
+    "example",
+    "focus"
+  ],
+  "sections": [
+    {
+      "key": "notes",
+      "name": "Panel notes",
+      "icon": "book",
+      "fields": [
+        {
+          "key": "about",
+          "name": "About",
+          "type": "note",
+          "maxLength": 300
+        }
+      ],
+      "entries": [
+        {
+          "key": "hello",
+          "title": "Try the Focus page",
+          "vals": {
+            "about": "The timer you see on top of the Focus page is drawn by OpenTick for this pack. It is the real timer."
+          }
+        }
+      ]
+    }
+  ],
+  "permissions": {
+    "sections": [
+      {
+        "id": "focus",
+        "reason": "So the pack can show the Focus timer and, if you allow it, start and pause it.",
+        "capabilities": [
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "state",
+                "mode",
+                "seconds-left",
+                "total-seconds",
+                "running",
+                "sessions-today",
+                "minutes-today"
+              ]
+            },
+            "required": false,
+            "reason": "Show the time left, the mode and today's sessions. Nothing else about the timer."
+          },
+          {
+            "id": "update_specific_fields",
+            "scope": {
+              "fields": [
+                "running",
+                "command"
+              ]
+            },
+            "required": false,
+            "reason": "Start, pause, skip and reset the timer when you press its buttons."
+          }
+        ]
+      },
+      {
+        "id": "tasks",
+        "reason": "So the panels can list your next tasks and add one when you press a button.",
+        "capabilities": [
+          {
+            "id": "list_records",
+            "required": false,
+            "reason": "Count your tasks."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "due-date"
+              ]
+            },
+            "required": false,
+            "reason": "Show the title and due date of a few tasks. Not the rest."
+          },
+          {
+            "id": "create_record",
+            "required": false,
+            "reason": "Add a task when you press the button of the panel with code."
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": "timer",
+      "name": "Focus timer",
+      "place": {
+        "page": "focus",
+        "at": "top"
+      },
+      "embed": {
+        "type": "focus.timer",
+        "controls": true,
+        "today": true
+      }
+    },
+    {
+      "id": "next-up",
+      "name": "Next up",
+      "place": {
+        "page": "tasks",
+        "at": "top"
+      },
+      "embed": {
+        "type": "records",
+        "target": "tasks",
+        "fields": [
+          "title",
+          "due-date"
+        ],
+        "limit": 5,
+        "title": "Next up"
+      }
+    },
+    {
+      "id": "counter",
+      "name": "Task counter",
+      "place": {
+        "section": "notes",
+        "at": "top"
+      },
+      "height": 160,
+      "html": "<p>Counting…</p>",
+      "css": "h3{margin:0 0 4px}p{margin:0 0 8px}button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--acc);color:var(--on-acc);cursor:pointer}",
+      "js": "const esc = s => String(s).replace(/[&<>\"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' })[c]);\nasync function draw(note) {\n  const r = await ot.table('tasks', ['title']);\n  const text = r.ok ? r.records.length + ' tasks on your list.' : 'Not allowed yet: ' + r.why;\n  ot.render('<h3>Your tasks</h3><p>' + esc(text) + '</p><button data-ot=\"add\">Add a task</button>' + (note ? '<p><small>' + esc(note) + '</small></p>' : ''));\n}\not.on('ready', () => draw());\not.on('click', 'add', async () => {\n  const r = await ot.create('tasks', { title: 'Added by the example panel' });\n  draw(r.ok ? 'Task added.' : r.why);\n});\not.every(30000, () => draw());\n"
+    }
+  ]
+}

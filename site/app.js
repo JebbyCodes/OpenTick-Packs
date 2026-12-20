@@ -66,16 +66,16 @@
   function clean(raw) { // the index is data from the network: keep only what is well formed
     if (!raw || raw.opentick !== 'pack-index' || !Array.isArray(raw.packs)) throw new Error('The library sent something that is not a pack index.');
     const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n), int = v => (Number.isFinite(+v) && +v >= 0 ? Math.floor(+v) : 0);
-    const row = (p, kind) => ({ kind, code: p.code, id: p.id, file: p.file, name: str(p.name, 60) || p.id, version: str(p.version, 20), author: str(p.author, 60), description: str(p.description, 300), license: str(p.license, 40), sections: int(p.sections), themes: int(p.themes), icons: int(p.icons), extras: int(p.extras), buttons: int(p.buttons), entries: int(p.entries), tags: (Array.isArray(p.tags) ? p.tags : []).map(t => str(t, 24)).filter(Boolean).slice(0, 6), updated: /^\d{4}-\d\d-\d\d$/.test(p.updated || '') ? p.updated : '' });
+    const row = (p, kind) => ({ kind, code: p.code, id: p.id, file: p.file, name: str(p.name, 60) || p.id, version: str(p.version, 20), author: str(p.author, 60), description: str(p.description, 300), license: str(p.license, 40), sections: int(p.sections), themes: int(p.themes), icons: int(p.icons), extras: int(p.extras), buttons: int(p.buttons), panels: int(p.panels), codePanels: int(p.codePanels), draw: int(p.draw), looks: int(p.looks), shots: (Array.isArray(p.shots) ? p.shots : []).map(x => ({ id: str(x && x.id, 12), name: str(x && x.name, 40), kind: x && x.kind === 'pack' ? 'pack' : 'app' })).filter(x => /^(dark|light|glass|theme-[0-3])$/.test(x.id)).slice(0, 8), entries: int(p.entries), tags: (Array.isArray(p.tags) ? p.tags : []).map(t => str(t, 24)).filter(Boolean).slice(0, 6), updated: /^\d{4}-\d\d-\d\d$/.test(p.updated || '') ? p.updated : '' });
     const ok = (p, dir) => p && CODE.test(p.code) && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id) && p.file === `${dir}/${p.id}.json`, seen = new Set();
     const packs = raw.packs.filter(p => ok(p, 'packs') && !seen.has(p.code) && seen.add(p.code)).map(p => row(p, 'pack'));
     const bundles = (Array.isArray(raw.bundles) ? raw.bundles : []).filter(p => ok(p, 'bundles') && !seen.has(p.code) && seen.add(p.code)).map(p => ({ ...row(p, 'bundle'), packs: (Array.isArray(p.packs) ? p.packs : []).filter(x => typeof x === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(x)).slice(0, 12) }));
     return [...packs, ...bundles];
   }
-  const counts = p => (p.kind === 'bundle' ? [plural(p.packs.length, 'pack')] : [p.sections ? plural(p.sections, 'section') : '', p.themes ? plural(p.themes, 'theme') : '', p.icons ? plural(p.icons, 'icon set') : '', p.extras ? 'extra fields' : '', p.buttons ? plural(p.buttons, 'button') : '', p.entries ? plural(p.entries, 'entry').replace('entrys', 'entries') : ''].filter(Boolean));
-  const KINDS = [['all', 'All'], ['sections', 'Sections'], ['themes', 'Themes'], ['icons', 'Icons'], ['extras', 'Task fields'], ['buttons', 'Buttons'], ['bundles', 'Bundles']];
-  const kindOf = p => (p.kind === 'bundle' ? 'Bundle' : p.sections ? 'Section' : p.themes ? 'Theme' : p.icons ? 'Icons' : p.extras ? 'Fields' : p.buttons ? 'Buttons' : 'Pack');
-  const kindIcon = p => (p.kind === 'bundle' ? 'package' : p.sections ? 'layers' : p.themes ? 'palette' : p.icons ? 'star' : p.extras ? 'sliders' : 'plus');
+  const counts = p => (p.kind === 'bundle' ? [plural(p.packs.length, 'pack')] : [p.sections ? plural(p.sections, 'section') : '', p.themes ? plural(p.themes, 'theme') : '', p.icons ? plural(p.icons, 'icon set') : '', p.extras ? 'extra fields' : '', p.buttons ? plural(p.buttons, 'button') : '', p.panels ? plural(p.panels, 'panel') + (p.codePanels ? ' (runs code)' : '') : '', p.draw ? 'drawing kit' : '', p.entries ? plural(p.entries, 'entry').replace('entrys', 'entries') : ''].filter(Boolean));
+  const KINDS = [['all', 'All'], ['sections', 'Sections'], ['themes', 'Themes'], ['icons', 'Icons'], ['extras', 'Task fields'], ['buttons', 'Buttons'], ['panels', 'Panels'], ['bundles', 'Bundles']];
+  const kindOf = p => (p.kind === 'bundle' ? 'Bundle' : p.sections ? 'Section' : p.themes ? 'Theme' : p.icons ? 'Icons' : p.extras ? 'Fields' : p.buttons ? 'Buttons' : p.panels ? 'Panels' : p.draw ? 'Drawing' : 'Pack');
+  const kindIcon = p => (p.kind === 'bundle' ? 'package' : p.sections ? 'layers' : p.themes ? 'palette' : p.icons ? 'star' : p.extras ? 'sliders' : p.panels ? 'layers' : 'plus');
   const matches = p => {
     if (state.kind === 'bundles' ? p.kind !== 'bundle' : state.kind !== 'all' && (p.kind === 'bundle' || !p[state.kind])) return false; if (state.tag && !p.tags.includes(state.tag)) return false;
     const words = state.q.toLowerCase().split(/\s+/).filter(Boolean), hay = [p.name, p.id, p.author, p.description, p.code, p.code.replace('-', ''), p.tags.join(' '), p.kind === 'bundle' ? 'bundle ' + p.packs.join(' ') : ''].join(' ').toLowerCase().replace(/-/g, ' ');
@@ -121,12 +121,34 @@
     if (v) out.push(h('span', { class: 'mine', title: 'One of your linked OpenTick devices has this ' + p.kind, text: p.version && v !== '?' && OTCommunity.newer(p.version, v) ? 'On your device · update' : 'On your device' }));
     return out;
   };
+  // a small picture on the card (not in low-resource mode); one that is missing takes itself away
+  function thumb(p) {
+    const s = !low() && window.OTShots && p.shots.length ? window.OTShots.pick(p.shots) : null; if (!s) return null;
+    const img = h('img', { class: 'thumb', src: `shots/${p.id}/${s.id}.jpg`, alt: '', loading: 'lazy', decoding: 'async', width: 480, height: 300 }); img.addEventListener('error', () => img.remove()); return img;
+  }
+  // the pictures in a pack's window: buttons for the looks, the picture, and a line saying which look matches the visitor's OpenTick
+  function shotBlock(p) {
+    const list = p.shots; if (!list.length || !window.OTShots) return null;
+    const img = h('img', { class: 'shot-img', width: 960, height: 600, decoding: 'async', alt: '' }), cap = h('figcaption', { class: 'note' }), tabs = h('div', { class: 'shot-tabs', role: 'group', 'aria-label': 'Look' }), fig = h('figure', { class: 'shot' }, tabs, img, cap);
+    const btns = new Map(); let cur = null;
+    const show = (s, save) => {
+      cur = s; for (const [id, b] of btns) b.setAttribute('aria-pressed', String(id === s.id));
+      img.src = `shots/${p.id}/${s.id}.jpg`; img.alt = `${p.name} in the ${s.name} look of OpenTick`;
+      const hello = window.OTShots.hello(), mine = hello && s.kind === 'app' && s.id === hello.look;
+      cap.textContent = (mine ? `Matches your OpenTick${hello.name ? ' (' + hello.name + ')' : ''}. ` : '') + 'A picture made in a real OpenTick' + (list.length > 1 ? '; the buttons show the other looks.' : '.');
+      if (save && s.kind === 'app') window.OTShots.choose(s.id);
+    };
+    for (const s of list) { const b = h('button', { type: 'button', class: 'shot-t', text: s.name, 'aria-pressed': 'false', onclick: () => show(s, true) }); btns.set(s.id, b); if (list.length > 1) tabs.append(b); }
+    img.addEventListener('error', () => fig.remove());
+    show(window.OTShots.pick(list) || list[0], false); return fig;
+  }
   function render() {
     chips();
     const hits = state.packs.filter(matches).sort(order[state.sort] || order.new), grid = $('#grid'), st = $('#status'), shown = low() ? hits.slice(0, state.shown) : hits; // (low-resource mode lists 24 at a time)
     $('#more').hidden = shown.length >= hits.length;
     st.className = 'status'; const np = hits.filter(p => p.kind !== 'bundle').length, nb = hits.length - np; st.textContent = state.packs.length ? (hits.length ? `${[np || !nb ? plural(np, 'pack') : '', nb ? plural(nb, 'bundle') : ''].filter(Boolean).join(' · ')}${hits.length === state.packs.length ? '' : ' of ' + state.packs.length}` : 'Nothing matches. Try fewer words, or clear the filters.') : 'The library has no packs yet.';
     grid.replaceChildren(...shown.map(p => h('li', {}, h('button', { type: 'button', class: 'card', onclick: () => open(p), 'aria-label': `${p.name}, code ${p.code}. Open` },
+      thumb(p),
       h('div', { class: 'head' }, h('span', { class: 'ic' }, icon(kindIcon(p))), h('h2', {}, p.name, p.version ? h('em', { text: 'v' + p.version }) : null), h('span', { class: 'kindtag', text: kindOf(p) })),
       h('p', { text: p.description }),
       h('div', { class: 'meta' }, p.author ? h('span', { text: 'by ' + p.author }) : null, counts(p).map(c => h('span', { text: c })), figures(p)),
@@ -184,6 +206,7 @@
       h('h2', { id: 'dlg-title', text: p.name }), h('p', { class: 'by', text: [p.version ? 'Version ' + p.version : '', p.author ? 'by ' + p.author : '', p.license].filter(Boolean).join(' · ') }),
       h('div', { id: 'figs' }, figs(p)),
       p.description ? h('p', { class: 'desc', text: p.description }) : null,
+      shotBlock(p),
       h('div', { class: 'code' }, h('strong', { text: p.code }), copyBtn, appBtn, h('small', { text: 'In OpenTick: Settings → Sections & packs → Pack library → type this code, or press Open with app.' })), appNote,
       h('div', { class: 'btns' }, h('a', { class: 'btn', href: `${APP}?pack=${encodeURIComponent(p.code)}`, rel: 'noopener', text: 'Open in OpenTick (web app)' }), fileBtn, h('a', { class: 'btn', href: `${REPO}/blob/main/${p.file}`, rel: 'noopener', text: 'View on GitHub' }), reportBtn),
       h('h3', { text: p.kind === 'bundle' ? 'In this bundle' : 'Inside' }), preview, state.com ? state.com.reviewsBlock(p) : null,
@@ -234,13 +257,14 @@
     $('#sort').addEventListener('change', e => { state.sort = e.target.value; state.shown = PAGE; render(); });
     $('#morebtn').addEventListener('click', () => { state.shown += PAGE; render(); });
     document.addEventListener('opentick-look', () => { state.shown = PAGE; render(); }); // (the low-resource switch in the footer)
+    document.addEventListener('opentick-shotlook', () => render()); // (a visitor picked a look: the small pictures follow)
     steps(readSteps(), false); $('#hidesteps').addEventListener('click', () => steps(true, true)); $('#showsteps').addEventListener('click', () => steps(false, true));
     $('#dlg').addEventListener('close', () => { state.current = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
     $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
     try {
       const r = await fetch('index.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('The library answered ' + r.status + '.');
       const raw = await r.json(); state.packs = clean(raw); state.library = typeof raw.library === 'string' ? raw.library.slice(0, 20) : ''; state.usage = usageUrl(raw && raw.usage); render(); loadUsage();
-      const hash = decodeURIComponent(location.hash.slice(1)).toUpperCase(), hit = CODE.test(hash) && state.packs.find(p => p.code === hash); if (hit) open(hit);
+      const hash = window.OTShots ? window.OTShots.take(location.hash) : (() => { try { return decodeURIComponent(location.hash.slice(1)).toUpperCase(); } catch (e) { return ''; } })(), hit = CODE.test(hash) && state.packs.find(p => p.code === hash); if (hit) open(hit); else if (window.OTShots && window.OTShots.hello()) render();
     } catch (e) { const st = $('#status'); st.className = 'status bad'; st.textContent = 'Could not load the library: ' + (e && e.message || e); }
   }
   start();

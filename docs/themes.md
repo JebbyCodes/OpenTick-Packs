@@ -16,7 +16,7 @@ A theme is a set of colours, optionally some extra CSS, and optionally **options
 
 ## Colours
 
-`base` is `dark` or `light`: the built-in theme that supplies every variable you leave out. `vars` may use only these variables, and a theme must set at least `--bg`, `--text` and `--acc`:
+`base` is the built-in theme that supplies every variable you leave out: `dark` or `light`, or (from OpenTick 0.11.0) any of `gruvbox-dark`, `gruvbox-light`, `nord`, `solarized-dark`, `dracula`, `glass` or `glass-dark`. Leave it out and OpenTick picks `dark` or `light` from your `--bg`. `vars` may use only these variables, and a theme must set at least `--bg`, `--text` and `--acc`:
 
 | Variable | Used for |
 | --- | --- |
@@ -81,6 +81,47 @@ A person can add a plain `.css` file as a theme instead of a pack (*Settings →
 ```
 
 The option lines are `range <min> <max> <default> <step>`, `toggle on|off`, `choice <a,b,c> <default>` and `color <#hex>`, then `| label`. A `.css` file is cleaned and scoped the same way as a pack's theme.
+
+## More than colours (format 6)
+
+> **Early stage.** These parts are new in OpenTick 0.11.0 and may change. Updates made at this stage **may introduce breaking changes**.
+
+A theme can also change **typefaces, sounds, layout, the look of Glass, the colours of the words typed into a task, and the colours new drawings start with**. All of it sits next to `name`, `base`, `vars` and `css`, all of it is **data** that OpenTick checks against fixed lists and ranges (anything outside is left out with a warning), and none of it runs. A theme with any of these parts makes the pack **format 6**.
+
+```json
+{
+  "name": "Quiet glass", "base": "glass",
+  "font":   { "ui": "rounded", "text": "readable", "code": "mono", "lh": 110 },
+  "sounds": { "done": [[660, 0, 0.12, "sine", 0.8], [880, 0.1, 0.22, "triangle", 0.7, 1]] },
+  "layout": { "rows": "airy", "radius": 14, "sidebar": "left", "sidebarWidth": 280 },
+  "glass":  { "blur": 34, "tint": 58, "sat": 190, "edge": 60, "shine": 26, "wall": ["#a8c8ff", "#ffc8e4", "#c8ffe0"] },
+  "kw":     { "date": "#2a7de1", "time": "#0f8a7a", "prio": "#d9480f", "tag": "#7048e8" },
+  "draw":   { "palette": ["#1b1b1b", "#2e5be0", "#c2410c"], "paper": "dots", "paperColor": "#fffdf5", "width": 3 }
+}
+```
+
+The complete theme is [example-theme.json](examples/example-theme.json).
+
+| Part | Keys | What and which values |
+| --- | --- | --- |
+| **`font`** | `ui`, `text`, `code`, `lh`, `faces` | `ui`, `text` and `code` are the typeface of the interface, of notes and of code. Use one OpenTick lists (`system`, `humanist`, `geometric`, `rounded`, `serif`, `slab`, `mono`, `readable`) **or the `name` of a font file you embed**. `lh` is the line spacing in percent, 85 to 150. `faces` embeds up to **2** font files, each `{ "name", "data", "weight", "style" }`, where `data` is `data:font/woff2;base64,…` (or `woff`, `ttf`, `otf`) of up to about 180 KB, `weight` is 100 to 900 and `style` is `normal` or `italic`. |
+| **`sounds`** | one list of notes for each of `done`, `undo`, `tick`, `add`, `sched`, `trash`, `start`, `chime`, `streak`, `error` | A sound is written as **notes**, nothing is downloaded: each note is `[frequency, start, length, wave, gain, bell]` (or an object with `freq`, `at`, `len`, `wave`, `gain`, `bell`). Frequency 40 to 5,000 Hz; start 0 to 2 s; length 0.03 to 1.5 s (a sound ends within 2.5 s); `wave` is `sine`, `triangle`, `square` or `sawtooth`; gain 0.05 to 1; `bell` (`1`) adds a soft ringing tail. Up to 8 notes per sound. |
+| **`layout`** | `rows`, `radius`, `sidebar`, `sidebarWidth`, `detailWidth` | `rows`: `tight`, `normal` or `airy`. `radius`: how round corners are, 0 to 24 px. `sidebar`: `left` or `right`. `sidebarWidth`: 200 to 420 px. `detailWidth`: the width of the task panel, 300 to 560 px. |
+| **`glass`** | `blur`, `tint`, `sat`, `edge`, `shine`, `wall` | The numbers behind the [Glass theme](#the-glass-theme): `blur` 0 to 60, `tint` 20 to 96 (how milky the panes are), `sat` 100 to 260, `edge` 0 to 100 (how bright the edge catches the light), `shine` 0 to 60 (`false` for none). `wall`: two to four colours that are the soft colours behind the glass. They apply while the theme's `base` is `glass` or `glass-dark`. |
+| **`kw`** | `date`, `time`, `dur`, `prio`, `tag`, `list`, `class`, `repeat`, `remind`, `contact`, `kind`, `custom` | The colour of each kind of **word that OpenTick recognises when a task is typed**, such as *tomorrow* or *1pm* in "Do it tomorrow 1pm !high", in quick add and in every place a task is made. `custom` is the colour of the person's own keywords. Each is `#rgb` or `#rrggbb`. |
+| **`draw`** | `palette`, `paper`, `paperColor`, `width` | What a **new drawing** starts with: up to 16 colours, a paper (`plain`, `grid`, `dots`, `lines`), the colour of the paper and a line width of 1 to 24. See [Drawing](drawing.md). |
+
+How these behave:
+
+- They apply **while the theme is chosen**, and stop when another theme is. A pack still **never switches the theme the person uses**.
+- **The person is in charge.** In *Settings → Appearance → This theme also changes*, each part (font, sounds, layout, glass look, keyword colours, drawing colours) has its own switch, and **whatever the person chose themself** (a typeface in *Fonts & text*, a panel they resized, the glass sliders) **wins over what a theme suggests**.
+- A theme is kept with the person's other settings and **syncs** like them.
+- Keep sounds **short and soft**: they play often. Sounds also follow the person's own sounds switch and volume.
+- A font file is part of the 400 KB limit on the pack. Embed **one** face if you can, in woff2.
+
+### The Glass theme
+
+OpenTick 0.11.0 has a **Glass** theme (light) and a **Glass dark** theme: panes that blur, tint and catch the light like frosted glass, over soft colour. A pack theme can use either as its `base`, and can change the numbers above. They work best with a theme that leaves most colours to the base and sets only the accent. See what a theme really looks like in the library's [screenshots](screenshots.md): each theme of a pack is photographed on its own.
 
 ## Themes in a pack
 

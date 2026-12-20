@@ -7,6 +7,7 @@ The quickest way to make a pack is to let OpenTick write the first draft.
 - **A section:** *Settings → Sections & packs → New section*. Add the fields you want, set the view, sort and grouping, and add two or three example entries.
 - **A theme:** *Settings → Appearance → Custom themes*. Start from a built-in theme, change the colours, and use the sliders and switches if you want options.
 - **Quick buttons:** *Settings → Quick buttons*.
+- **Panels, a drawing kit, and a theme's font, sounds or layout (format 6):** OpenTick does not write these for you yet. Start from [example-panels.json](examples/example-panels.json), [example-drawing.json](examples/example-drawing.json) or [example-theme.json](examples/example-theme.json), add what you need to your exported file in a text editor, and add the pack in OpenTick to see it at once.
 
 ## 2. Export it
 
@@ -22,7 +23,7 @@ The quickest way to make a pack is to let OpenTick write the first draft.
 | `author` | Your name or username. |
 | `description` | One sentence on what it is for. |
 | `license` | One of `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `ISC`, `Unlicense`. |
-| `requires` | `{ "app": "0.10.0" }` if you use something that arrived in that version, so older apps can warn. |
+| `requires` | `{ "app": "0.10.0" }` if you use something that arrived in that version, so older apps can warn. Use `"0.11.0"` for [format 6](format-6.md). |
 | `tags` | One to six lower-case topics: `["study", "school"]`. The library uses them for search. |
 
 ## 4. Give things stable keys
@@ -31,7 +32,7 @@ Add a `key` to each section, each field and each starter entry. They are what an
 
 ## 5. Try it
 
-In OpenTick choose *Settings → Sections & packs → Add a pack…* and pick your file. The preview lists everything the pack adds and anything OpenTick had to leave out, with a plain-language reason. **Fix every warning**: the library's checks require none. Then add it, look at it in a light and a dark theme, and try it on a phone-sized window.
+In OpenTick choose *Settings → Sections & packs → Add a pack…* and pick your file. The preview lists everything the pack adds and anything OpenTick had to leave out, with a plain-language reason. **Fix every warning**: the library's checks require none. Then add it, look at it in a light, a dark and a Glass theme (the library's [screenshots](screenshots.md) show all three), and try it on a phone-sized window.
 
 ## 6. Check it the way the library will
 

@@ -3,7 +3,7 @@
 // and the pages written in Markdown (docs/, legal/, CONTRIBUTING.md, SECURITY.md, CHANGELOG.md) as web pages.
 // GitHub Pages serves it, and OpenTick reads index.json, packs/<id>.json and bundles/<id>.json from there. Nothing is published unless every pack and bundle passes the rules.
 //   node scripts/build-site.mjs [--out _site]
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync, copyFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, resolve, dirname, posix, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,15 +11,16 @@ import { ROOT, loadApp } from './lib/app.mjs';
 import { checkLibrary } from './validate.mjs';
 import { usageFromEnv } from './lib/usage.mjs';
 import { render, escHtml } from './lib/markdown.mjs';
+import { readShots } from './lib/shots.mjs';
 
 export const REPO = 'https://github.com/JebbyCodes/OpenTick-Packs';
-const DOC_ORDER = ['README', 'getting-started', 'pack-format', 'sections', 'look', 'themes', 'task-fields', 'buttons', 'icons', 'bundles', 'permissions', 'format-4', 'updates', 'publishing', 'service'];
+const DOC_ORDER = ['README', 'getting-started', 'pack-format', 'sections', 'look', 'themes', 'task-fields', 'buttons', 'icons', 'bundles', 'permissions', 'format-4', 'format-5', 'format-6', 'panels', 'drawing', 'screenshots', 'updates', 'publishing', 'service'];
 const updated = file => { try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch (e) { return ''; } };
 const byName = (a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : a.id < b.id ? -1 : 1);
 
 // the index: packs first (the part OpenTick 0.9 reads), then bundles (read from 0.10; older versions do not know the key), then which library version made it
-export function buildIndex(packs, today = new Date().toISOString().slice(0, 10), usage = '', bundles = [], library = '') {
-  const row = p => { const u = updated(p.row.file); return { ...p.row, ...(u ? { updated: u } : {}) }; };
+export function buildIndex(packs, today = new Date().toISOString().slice(0, 10), usage = '', bundles = [], library = '', shots = {}) {
+  const row = p => { const u = updated(p.row.file); return { ...p.row, ...(u ? { updated: u } : {}), ...(shots[p.row.id] ? { shots: shots[p.row.id] } : {}) }; };
   return { opentick: 'pack-index', format: 1, ...(library ? { library } : {}), updated: today, ...(usage ? { usage, service: usage } : {}), packs: packs.map(row).sort(byName), ...(bundles.length ? { bundles: bundles.map(row).sort(byName) } : {}) }; // usage: where the opt-in usage counts go and are read from; service: the same address under the name the 0.10.1 sign-in, ratings and reports use (apps from before it read `usage`); both absent when there is no service
 }
 
@@ -54,7 +55,8 @@ function licenceTable(lib) {
   return ['| Name | Kind | Author | Licence | Code |', '|---|---|---|---|---|', ...rows.map(([k, x]) => `| ${cell(x.row.name)} | ${k} | ${cell(x.row.author)} | ${cell(x.row.license)} | \`${x.row.code}\` |`)].join('\n');
 }
 
-export async function build(out = join(ROOT, '_site'), usage = usageFromEnv()) {
+// shotsDir: the folder scripts/screenshots.mjs made (optional). Its pictures go to <site>/shots and the rows of the index list them.
+export async function build(out = join(ROOT, '_site'), usage = usageFromEnv(), shotsDir = process.env.OPENTICK_SHOTS || '') {
   const app = await loadApp(), lib = checkLibrary(ROOT, app), bad = [...lib.problems, ...lib.packs.flatMap(p => p.errors.map(e => `packs/${p.id}.json: ${e}`)), ...lib.bundles.flatMap(b => b.errors.map(e => `bundles/${b.id}.json: ${e}`))];
   if (bad.length) throw new Error('Not publishing: ' + bad.join('\n  '));
   let version = '0.0.0'; try { version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version; } catch (e) { /* no package.json: unversioned */ }
@@ -63,7 +65,9 @@ export async function build(out = join(ROOT, '_site'), usage = usageFromEnv()) {
   if (existsSync(join(ROOT, 'site'))) cpSync(join(ROOT, 'site'), out, { recursive: true, filter: src => !/(^|[\\/])_[^\\/]*$/.test(src) }); // (files that start with _ are templates, not part of the website)
   for (const p of lib.packs) writeFileSync(join(out, p.row.file), readFileSync(join(ROOT, p.row.file))); // the bytes the hash in the index was made from
   if (lib.bundles.length) { mkdirSync(join(out, 'bundles'), { recursive: true }); for (const b of lib.bundles) writeFileSync(join(out, b.row.file), readFileSync(join(ROOT, b.row.file))); }
-  const index = buildIndex(lib.packs, today, usage, lib.bundles, version); writeFileSync(join(out, 'index.json'), JSON.stringify(index, null, 2) + '\n'); writeFileSync(join(out, '.nojekyll'), '');
+  const known = new Set([...lib.packs, ...lib.bundles].map(x => x.row.id)), shots = Object.fromEntries(Object.entries(readShots(shotsDir)).filter(([id]) => known.has(id)));
+  for (const [id, looks] of Object.entries(shots)) { mkdirSync(join(out, 'shots', id), { recursive: true }); for (const l of looks) copyFileSync(join(shotsDir, id, l.id + '.jpg'), join(out, 'shots', id, l.id + '.jpg')); }
+  const index = buildIndex(lib.packs, today, usage, lib.bundles, version, shots); writeFileSync(join(out, 'index.json'), JSON.stringify(index, null, 2) + '\n'); writeFileSync(join(out, '.nojekyll'), '');
 
   // the pages: the library's own front page, and every Markdown page in the one template
   const tpl = f => (existsSync(join(ROOT, 'site', f)) ? readFileSync(join(ROOT, 'site', f), 'utf8') : '');
@@ -87,5 +91,5 @@ export async function build(out = join(ROOT, '_site'), usage = usageFromEnv()) {
   return { index, out, pages: rendered.map(p => p.out) };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const i = process.argv.indexOf('--out'); build(i > 0 ? resolve(process.argv[i + 1]) : undefined).then(r => console.log(`Built ${r.index.packs.length} pack(s)${r.index.bundles ? ` and ${r.index.bundles.length} bundle(s)` : ''} and ${r.pages.length} page(s) into ${r.out}`)).catch(e => { console.error(e.message || e); process.exit(1); });
+  const i = process.argv.indexOf('--out'), k = process.argv.indexOf('--shots'); build(i > 0 ? resolve(process.argv[i + 1]) : undefined, undefined, k > 0 ? resolve(process.argv[k + 1]) : undefined).then(r => console.log(`Built ${r.index.packs.length} pack(s)${r.index.bundles ? ` and ${r.index.bundles.length} bundle(s)` : ''} and ${r.pages.length} page(s) into ${r.out}`)).catch(e => { console.error(e.message || e); process.exit(1); });
 }

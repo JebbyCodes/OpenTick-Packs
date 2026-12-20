@@ -8,7 +8,7 @@ import { ROOT, openTickDir } from '../scripts/lib/app.mjs';
 export const countIn = d => readdirSync(join(ROOT, d)).filter(f => f.endsWith('.json')).length;
 export function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), 'packs-sandbox-'));
-  for (const f of ['scripts', 'packs', 'bundles', 'sources', 'site', 'docs', 'legal', 'package.json', 'perf-budget.json', '.gitignore', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md']) if (existsSync(join(ROOT, f))) cpSync(join(ROOT, f), join(dir, f), { recursive: true });
+  for (const f of ['scripts', 'packs', 'bundles', 'sources', 'site', 'docs', 'legal', 'package.json', 'perf-budget.json', '.gitignore', 'CONTRIBUTING.md', 'MAINTAINING.md', 'SECURITY.md', 'CHANGELOG.md']) if (existsSync(join(ROOT, f))) cpSync(join(ROOT, f), join(dir, f), { recursive: true });
   const git = (...a) => execFileSync('git', ['-c', 'user.email=t@example.com', '-c', 'user.name=Test', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'base');
   const env = { ...process.env, OPENTICK_DIR: openTickDir(), USAGE_URL: '' }; // (USAGE_URL: a build in a test publishes no usage address unless the test says so)

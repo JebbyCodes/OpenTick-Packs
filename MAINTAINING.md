@@ -1,5 +1,7 @@
 # Maintaining the library
 
+> **Early stage: updates may introduce breaking changes.** OpenTick Packs is still evolving quickly. Until a 2.0 release, a new version can change the pack format, the permission names, the code format, the library index or what a section, theme or bundle looks like, without a long deprecation period. A pack that works today may need updating, or stop working, after an update: read the [changelog](CHANGELOG.md) before updating, and pin the versions you depend on.
+
 ## One-time setup on GitHub
 
 1. **Pages:** *Settings → Pages → Build and deployment → Source:* **GitHub Actions**. (The site and `index.json` are published by `publish.yml`; OpenTick reads them from `https://jebbycodes.github.io/OpenTick-Packs/`.)
@@ -18,6 +20,36 @@ To take a pack down: delete its file in a pull request (or straight on `main`). 
 
 Pull requests from people who do not maintain the library may change only `packs/`, `bundles/` and the SVG files and `pack.json` of an icon pack in `sources/<id>/` (the check runs with `--strict-scope` for them). Anything else (scripts, site, docs, workflows) is yours to change.
 
+## Releasing the library
+
+**Push a tag. That is the whole release.**
+
+```sh
+git tag v1.5.0
+git push origin v1.5.0
+```
+
+You do **not** edit `package.json`, `CHANGELOG.md` or `docs/TIMELINE.md` first. The **Release** workflow (`.github/workflows/release.yml`) does it from the tag, with nobody typing anything:
+
+1. sets the library's version in `package.json` (the one number that names a release: `index.json` reads it when the site is built);
+2. writes the **CHANGELOG** section from the commits (or merged pull-request titles) since the previous tag, sorted into Added, Changed, Fixed, Security, Performance and Dependencies. A `## Unreleased` section that somebody wrote by hand is kept exactly as it is and becomes the version's section; run `node scripts/release/changelog.mjs --version 1.5.0` to see what it would write;
+3. regenerates **`docs/TIMELINE.md`** (the library's timeline, newest first, made from the CHANGELOG; a release's date comes from its tag);
+4. commits that as `chore(release): v1.5.0` to the default branch (or to a branch `release/v1.5.0` and a pull request when the branch is protected or has moved on), **moves the tag onto that commit**, runs the library's whole test suite, makes the **GitHub Release** with the changelog section as its notes, and starts the **Publish** workflow so the website and `index.json` carry the new version.
+
+It refuses a tag that is older than the version in `package.json` (a release cannot go backwards) and anything that is not `vX.Y.Z` or `vX.Y.Z-pre` (a tag with a dash makes a pre-release). It needs no setting beyond *Settings → Actions → General → Workflow permissions → Read and write permissions*. If tags are protected from being moved, the run says which command to run instead.
+
+**Try it without releasing:** *Actions → Release → Run workflow*, leave *publish* off. It brings everything to the version in `package.json` inside the runner, runs the tests, and pushes and releases nothing.
+
+**By hand,** to look at what will be written before tagging: `node scripts/release/sync-version.mjs --tag v1.5.0`, then `git diff`, and `git checkout .` to undo. `node scripts/release/sync-version.mjs --tag v1.5.0 --check` and `node scripts/release/timeline.mjs --check` fail when the files disagree with the tag (`npm test` runs the second).
+
+The library's version is **not** OpenTick's version, a pack's `version` or a pack `format`: none of them changes because of a tag here.
+
+**Releases that are written by people.** If you would rather word the notes yourself, write them under `## Unreleased` (or under `## 1.5.0`) in a pull request before tagging; the workflow keeps them as they are.
+
+## Screenshots
+
+The pictures of every pack and bundle ([docs/screenshots.md](docs/screenshots.md)) are made by the **Publish** workflow every time the site is built: it builds OpenTick, runs `node scripts/screenshots.mjs --out shots` (about a minute for all packs, with the browser cached between runs) and passes the folder to `build-site.mjs` through `OPENTICK_SHOTS`. They are **not kept in the repository** (`shots/` is ignored). A pack that cannot be photographed is listed in the log and in `shots/manifest.json` under `skipped`, with the reason; it never stops a publish. To see them on your machine: `OPENTICK_DIR=../OpenTick npm run shots`, then `node scripts/build-site.mjs --shots shots` and `npm run serve`.
+
 ## The library service (optional): figures, ratings, sign-in, reports
 
 The website can show downloads, installs and uses, sort by them, show star ratings and reviews, let people sign in by linking an OpenTick device, show which packs they already have and take problem reports. All of it comes from the small Cloudflare service in [`usage/`](usage/README.md), which you deploy once yourself (the library does not deploy it); [`docs/service.md`](docs/service.md) says what it does and keeps.
@@ -35,6 +67,7 @@ Until then the website shows **no figures at all, not zeros**, no stars, no sign
 - **How long it takes:** about a minute per pack or bundle at the default 5 runs, measured on both screen sizes (all 15 packs and both bundles took about 17 minutes in one local run). The whole check stops spending time when it has used 21 minutes (`--minutes`; `0` means no limit), measuring the packs still to do with fewer runs (never fewer than 2) and saying so, so the job's 30-minute limit is never what ends it.
 - **Order of releases for 1.2.0:** the library's checks use OpenTick's `main`, and every pack here is made for pack format 3 (`requires.app` is 0.10.0), so merge **OpenTick 0.10.0 first** and this repository after it. Until then the checks print "needs OpenTick 0.10.0" for these packs. (An OpenTick older than 0.10.0 that is given a format 3 pack refuses it with “This pack was made for a newer OpenTick. Please update the app, then try again.” and adds nothing.)
 - **Order of releases for 1.4.0:** the checks use OpenTick's `main`, and the A-level revision planner (1.1.0) is now format 5, so merge and tag **OpenTick 0.10.2 first**, then this repository. Until then the checks run against an OpenTick that does not know format 5 and will say so. Tag **Packs v1.4.0** after the library's own pull request is merged, as for earlier releases.
+- **Order of releases for 1.5.0:** the checks use OpenTick's `main`, and the A-level revision planner (1.3.0) and the three new examples are format 6, so merge and tag **OpenTick 0.11.0 first**, then this repository. Until then the checks run against an OpenTick that does not know format 6 and say so.
 - **A new OpenTick release** changes nothing here unless the pack or index format changed. The index has `"format": 1`; OpenTick refuses a newer index politely ("please update OpenTick").
 - **Run it on demand:** *Actions → Performance check → Run workflow* (leave the box empty for every pack, or list pack ids).
 - **Keeping the workflows current:** every workflow runs on Node.js 24 (the same as OpenTick's own CI) and on action versions that themselves run on Node 24. Dependabot (`.github/dependabot.yml`) opens a pull request when an action has a newer version. When a new Node.js LTS line becomes the one OpenTick uses, change `node-version` in the three workflows that set it and `engines` in `package.json` together.

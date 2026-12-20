@@ -1,6 +1,6 @@
 {
   "name": "opentick-packs",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "The OpenTick pack library: sections, themes, icon sets, task fields, buttons and bundles, with codes, documentation, a website and automatic checks.",
   "license": "Unlicense",
@@ -13,10 +13,13 @@
     "url": "https://github.com/JebbyCodes/OpenTick-Packs/issues"
   },
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "check": "node scripts/validate.mjs",
     "perf": "node scripts/perf.mjs --all",
+    "shots": "node scripts/screenshots.mjs",
     "icons": "node scripts/icons-compile.mjs",
     "icons:check": "node scripts/icons-compile.mjs --check",
     "build": "node scripts/build-site.mjs",

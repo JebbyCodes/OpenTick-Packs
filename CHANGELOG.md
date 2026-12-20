@@ -2,9 +2,36 @@
 
 The pack library's own version (`package.json`). It is separate from OpenTick's version and from the pack **format** (`"format"` in a pack and in `index.json`): neither of those changes just because this number does.
 
-## Unreleased
+## 1.5.0
 
-**The performance check is rebuilt so that it can tell a pack's fault from everything else.** No pack, bundle, code, format or index changes; the workflows are unchanged.
+For OpenTick 0.11.0. **Pack format 6 is added.** Every pack and bundle published as 1.4.0 keeps its format, its code and its version (one exception, the A-level revision planner, below), and the index format is unchanged. The library's documentation has a new page for each new part.
+
+> **Breaking changes at this stage.** The library is in its early stage and updates may introduce breaking changes. In this release: the pack **format number goes to 6** (a pack that uses a panel, a drawing kit, a theme with a font, sounds, layout or Glass numbers, a keep-in-step rule, or one of the ten new sections must say `"format": 6`, and the checks refuse one that says less); the index rows of packs and bundles carry new keys (`panels`, `codePanels`, `draw`, `looks`, `shots`: older apps ignore them); and the docs' statement that "a pack never runs code" is replaced by "except a panel with code that the person turned on".
+
+**Added**
+
+- **Pack format 6** ([docs/format-6.md](docs/format-6.md)): panels, a drawing kit, more in a theme, ten more sections and keep-in-step rules, all checked against a real OpenTick 0.11.0.
+- **Panels** ([docs/panels.md](docs/panels.md)): pieces drawn inside the app, on a page of the pack's own or on one of OpenTick's (the Focus tab, Tasks, Calendar, Statistics and the rest). An **embed** is drawn by OpenTick and needs no code: the **real Focus timer** (with Start, Pause, Skip and Reset buttons if the pack may use them), a live list of any section, one number, a drawing or a stencil, some text. A **panel with code** carries its own `html`, `css` and `js` for anything else: it is **off until the person turns it on**, for exactly that code and on that device only, runs in an iframe with `sandbox="allow-scripts"` and a Content-Security-Policy that allows no network, inside a Worker with `fetch`, sockets and storage removed, draws only what an allow-list lets through, writes only right after a real press, asks before deleting, and reaches the app only through the pack's own permissions (20 calls a second, 240 a minute).
+- **Drawing** ([docs/drawing.md](docs/drawing.md)): a pack can bring **colour palettes, papers and stencils** for the drawing editor in notes (plain data, no permission), read and write the person's **drawings** (the `drawings` section; the picture and the strokes need `view_record_details`), show a drawing or a stencil on a page, and choose the colours and paper new drawings start with. Drawings leave OpenTick as ordinary Markdown with an SVG picture, and come back editable.
+- **Themes change more than colours** ([docs/themes.md](docs/themes.md#more-than-colours-format-6)): typefaces (including up to two embedded font files), **sounds** written as notes, **layout** (row spacing, corner radius, which side the sidebar is on, panel widths), the numbers and colours of the **Glass** look, the colours of the **keywords** typed into a task (date, time, priority, tag, …), and the colours a **new drawing** starts with. A theme's `base` can now be any built-in theme, including `glass` and `glass-dark`. The person can switch each part off, and what they chose themself always wins.
+- **Ten more sections a pack can reach** ([docs/sections.md](docs/sections.md#the-sections-a-pack-can-reach-format-6), [docs/permissions.md](docs/permissions.md)): the **Focus timer itself**, Calendar, Statistics, History, Boards, Days off and cancelled lessons, Drawings, Attached files (never their contents), Tags and a short, safe list of Settings (never keys, passwords, sync, encryption or accounts). Permission by permission, as before.
+- **Keep one section in step with another** ([docs/sections.md](docs/sections.md#keeping-a-section-in-step-format-6)): `sync` rules fill a section from another (every class becomes a subject, and renaming the class renames the subject) and fill an entry from the record its own reference field points at. They read through the pack's own permissions, never delete anything, and do not make an entry the person deleted again.
+- **Screenshots of every pack and bundle** ([docs/screenshots.md](docs/screenshots.md)): taken by `scripts/screenshots.mjs` in a real OpenTick in Dark, Light and Glass and in each theme the pack brings, shown on the website cards and pages and inside OpenTick, **in the look of the visitor's own OpenTick**. OpenTick's *Open the website* link tells the page its look in the part of the address after the `#` (never sent to any server; the look and the theme's name, nothing else); the person can turn the pictures off in OpenTick, and then none is asked for. The publish workflow takes them when the site is built; a pack that cannot be photographed costs only its pictures.
+- **Tag-driven releases.** Push a tag such as `v1.5.0` and the new `Release` workflow does everything: sets the version, writes the CHANGELOG section from the commits since the previous tag (a hand-written `## Unreleased` section is kept and becomes the version's), regenerates [docs/TIMELINE.md](docs/TIMELINE.md), commits that, moves the tag onto the commit, runs the tests, makes the GitHub Release and starts the publish. Nothing is edited by hand first, and the tag, the code and the notes always agree. See [MAINTAINING.md](MAINTAINING.md).
+- **A timeline** ([docs/TIMELINE.md](docs/TIMELINE.md)), made from this file and kept up to date by the release workflow; `npm test` checks that it is.
+- **Three tested examples**: [example-panels.json](docs/examples/example-panels.json) (the Focus timer, a list and a code panel), [example-drawing.json](docs/examples/example-drawing.json) (a palette, a paper, a stencil and a panel that shows it) and [example-theme.json](docs/examples/example-theme.json) (a Glass theme with a font, a sound, a layout and keyword and drawing colours).
+- **Documentation**: new pages [Format 6](docs/format-6.md), [Panels](docs/panels.md), [Drawing](docs/drawing.md) and [Screenshots](docs/screenshots.md), and updates to Themes, Sections, Permissions, Updates, Publishing, Getting started, the pack format and the index of the docs.
+- **Tests**: `test/shots.test.mjs`, `test/screenshots.test.mjs` and `test/release.test.mjs`; the examples test covers the three new examples; the library index and the website are tested with pictures.
+
+**Changed**
+
+- **A-level revision planner 1.3.0** (format 6, needs OpenTick 0.11.0): the **Subjects** now come from the person's **Classes** by themselves (a *Keep in step* rule on Subjects), and the Topic tracker, Revision timetable and Exams and deadlines take their subject from the class that is chosen and follow a rename. This is the part that was missing before: the pack could not fetch the subjects from the classes.
+- **The update screen** of OpenTick lists what an update does to a pack's panels (a new panel, code that changed and is switched off until it is turned on again, a panel that is gone) and drawing kit.
+- **A pack that names a section such as `focus` or `drawings` is format 6**, in the app and in the library's checks. Before, it was counted as an older format, and an older OpenTick would have added the pack and quietly left that part out.
+- **Publishing**: the publish workflow now checks the packs first, builds OpenTick, takes the screenshots (with the browser cached between runs) and then builds the site; its time limit is 20 minutes.
+- **Documentation**: "a pack is data only" is now "a pack is data, except a panel with code that the person turns on", everywhere it was said.
+
+**The performance check is rebuilt so that it can tell a pack's fault from everything else.** No pack, bundle, code, format or index changes come from this part; it was written before this release and is kept as it was.
 
 **Fixed (the check)**
 
@@ -21,6 +48,14 @@ The pack library's own version (`package.json`). It is separate from OpenTick's 
 - **CPU and memory are defined** in every report and in `report/perf.json`: CPU is the page's main-thread busy time (Chrome's `TaskDuration`) with the processor slowed down; memory is the JavaScript heap after two forced garbage collections.
 - **Bundles are measured** too, installed whole (and the validation step hands the check the bundles that changed and those that hold a changed pack). The time the whole check may take is limited (`--minutes`, 21 by default), so a 30-minute job is never what ends it.
 - Tests: `test/perf-stats.test.mjs` (statistics, classification, data volume, report words, no browser) and a rewritten `test/perf.test.mjs` (real pack and bundle on both screen sizes; an app that is broken without any pack, or cannot read back its data, is inconclusive and not the pack's fault; exit codes).
+
+**Not changed**
+
+- Every other pack and bundle: they use nothing new, so they keep their format, version and code. Pack codes (`scripts/lib/codes.mjs`) do not change.
+- The index format (`"format": 1`). The rows only gain keys, and apps from before 0.11.0 ignore what they do not know.
+- The website still has no analytics, cookies or third-party scripts; a picture is one small image from the library's own address.
+
+**What was not verified where this was written:** the Release workflow and the screenshots step of the publish workflow could not be run on GitHub from here (their scripts, the throw-away-repository test and the screenshots on all 18 packs and bundles were run locally); the screenshots are taken at desktop size only; and the sandbox of panels with code was tested in Chromium only.
 
 ## 1.4.0
 

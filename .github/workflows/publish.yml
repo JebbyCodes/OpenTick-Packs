@@ -1,5 +1,7 @@
 # When a pull request is merged: check everything once more and publish. The website, index.json (every pack and its code) and every pack file
 # go to GitHub Pages, which is where OpenTick looks. Nothing is published unless every pack passes, so a bad merge leaves the last good version up.
+# The screenshots of every pack (docs/screenshots.md) are taken here, in a real OpenTick, and are not kept in the repository. A pack that cannot be photographed never stops
+# a publish: it is listed in the log and simply has no picture until it is fixed.
 # (Settings → Pages → Source must be "GitHub Actions".)
 name: Publish the library
 on:
@@ -16,7 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,9 +32,31 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: Check every pack first (a bad pack stops here, before any picture is taken)
+        env:
+          OPENTICK_DIR: ${{ github.workspace }}/opentick
+        run: node scripts/validate.mjs
+      - name: Find the browser the pictures are taken with
+        id: pw
+        run: |
+          npm install --no-audit --no-fund
+          echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Keep the browser between runs
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+      - name: Take the screenshots (a failure here costs the pictures, never the publish)
+        continue-on-error: true
+        env:
+          OPENTICK_DIR: ${{ github.workspace }}/opentick
+        run: node scripts/screenshots.mjs --out shots
       - name: Build (this refuses to publish if any pack fails the rules)
         env:
           OPENTICK_DIR: ${{ github.workspace }}/opentick
+          OPENTICK_SHOTS: ${{ github.workspace }}/shots
           # the address of the usage service (usage/README.md), once it is deployed: Settings → Secrets and variables → Actions → Variables.
           # Empty (the default) publishes no usage figures at all, and OpenTick sends no counts anywhere.
           USAGE_URL: ${{ vars.USAGE_URL }}

@@ -52,7 +52,7 @@ const baseText = (base, file) => { try { return git('show', `${base}:${file}`); 
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 // what is in a pack, in a few words (the report and the console)
-export const packWhat = r => [r.sections ? plural(r.sections, 'section') : '', r.themes ? plural(r.themes, 'theme') : '', r.icons ? plural(r.icons, 'icon set') : '', r.extras ? 'task or note fields' : '', r.buttons ? plural(r.buttons, 'button') : '', r.entries ? r.entries + ' entries' : ''].filter(Boolean).join(' · ');
+export const packWhat = r => [r.sections ? plural(r.sections, 'section') : '', r.themes ? plural(r.themes, 'theme') : '', r.icons ? plural(r.icons, 'icon set') : '', r.extras ? 'task or note fields' : '', r.buttons ? plural(r.buttons, 'button') : '', r.panels ? plural(r.panels, 'panel') + (r.code ? ' (runs code)' : '') : '', r.draw ? 'drawing kit' : '', r.entries ? r.entries + ' entries' : ''].filter(Boolean).join(' · ');
 
 export async function run(argv = process.argv.slice(2)) {
   const opt = { base: '', strict: false, report: 'report' };

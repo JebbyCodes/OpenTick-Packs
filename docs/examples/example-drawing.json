@@ -1,0 +1,215 @@
+{
+  "opentick": "pack",
+  "format": 6,
+  "id": "example-drawing",
+  "name": "Example: drawing kit",
+  "version": "1.0.0",
+  "author": "OpenTick",
+  "license": "Unlicense",
+  "description": "A small, complete example of the drawing kit (format 6): a colour palette, a paper and a stencil for the drawing editor in notes, a panel that shows the stencil, and permission to list the drawings you made.",
+  "requires": {
+    "app": "0.11.0"
+  },
+  "tags": [
+    "example",
+    "drawing"
+  ],
+  "sections": [
+    {
+      "key": "sketches",
+      "name": "Sketch ideas",
+      "icon": "book",
+      "fields": [
+        {
+          "key": "topic",
+          "name": "Topic",
+          "type": "text"
+        }
+      ],
+      "entries": [
+        {
+          "key": "first",
+          "title": "Map out the week",
+          "vals": {
+            "topic": "Use the Mind map stencil from this pack in a note."
+          }
+        }
+      ]
+    }
+  ],
+  "draw": {
+    "palettes": [
+      {
+        "id": "sunset",
+        "name": "Sunset",
+        "colors": [
+          "#2b2d42",
+          "#ef476f",
+          "#ffd166",
+          "#06d6a0",
+          "#118ab2",
+          "#ffffff"
+        ]
+      }
+    ],
+    "papers": [
+      {
+        "id": "cream-grid",
+        "name": "Cream grid",
+        "bg": "grid",
+        "paper": "#fff8e1"
+      }
+    ],
+    "stencils": [
+      {
+        "id": "mind-map",
+        "name": "Mind map",
+        "w": 400,
+        "h": 260,
+        "strokes": [
+          {
+            "k": "ellipse",
+            "c": "#118ab2",
+            "w": 3,
+            "p": [
+              150,
+              95,
+              250,
+              165
+            ]
+          },
+          {
+            "k": "line",
+            "c": "#2b2d42",
+            "w": 3,
+            "p": [
+              150,
+              115,
+              90,
+              60
+            ]
+          },
+          {
+            "k": "line",
+            "c": "#2b2d42",
+            "w": 3,
+            "p": [
+              250,
+              115,
+              310,
+              60
+            ]
+          },
+          {
+            "k": "line",
+            "c": "#2b2d42",
+            "w": 3,
+            "p": [
+              170,
+              160,
+              120,
+              215
+            ]
+          },
+          {
+            "k": "line",
+            "c": "#2b2d42",
+            "w": 3,
+            "p": [
+              230,
+              160,
+              280,
+              215
+            ]
+          },
+          {
+            "k": "rrect",
+            "c": "#ef476f",
+            "w": 3,
+            "p": [
+              30,
+              30,
+              110,
+              70
+            ]
+          },
+          {
+            "k": "rrect",
+            "c": "#06d6a0",
+            "w": 3,
+            "p": [
+              290,
+              30,
+              370,
+              70
+            ]
+          },
+          {
+            "k": "rrect",
+            "c": "#ffd166",
+            "w": 3,
+            "p": [
+              60,
+              200,
+              140,
+              240
+            ]
+          },
+          {
+            "k": "rrect",
+            "c": "#118ab2",
+            "w": 3,
+            "p": [
+              260,
+              200,
+              340,
+              240
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "sections": [
+      {
+        "id": "drawings",
+        "reason": "So the pack can show how many drawings you have made.",
+        "capabilities": [
+          {
+            "id": "list_records",
+            "required": false,
+            "reason": "Count your drawings."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "width",
+                "height"
+              ]
+            },
+            "required": false,
+            "reason": "Show the name and size of a drawing. Never the picture itself."
+          }
+        ]
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": "stencil",
+      "name": "Stencil preview",
+      "place": {
+        "section": "sketches",
+        "at": "top"
+      },
+      "embed": {
+        "type": "drawing",
+        "stencil": "mind-map",
+        "height": 220
+      }
+    }
+  ]
+}

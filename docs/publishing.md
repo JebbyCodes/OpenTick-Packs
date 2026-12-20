@@ -2,6 +2,19 @@
 
 The library is its own repository, [OpenTick-Packs](https://github.com/JebbyCodes/OpenTick-Packs). Anyone can send a pack or a bundle: a pull request with one file is enough, and the GitHub website is enough to make it. You do not need to know Git.
 
+> **Early stage: updates may introduce breaking changes.** OpenTick Packs is still evolving quickly. Until a 2.0 release, a new version can change the pack format, the permission names, the code format, the library index or what a section, theme or bundle looks like, without a long deprecation period. A pack that works today may need updating, or stop working, after an update: read the [changelog](../CHANGELOG.md) before updating, and pin the versions you depend on.
+
+## Early stage
+
+OpenTick Packs is young, and the platform behind it is still being shaped. **Updates made at this stage may introduce breaking changes**, in particular to:
+
+- the **pack format** (a pack states the format it was written for; OpenTick keeps reading older formats for as long as it can, but a newer feature needs a newer format),
+- **permission names** and what each one allows, and the **code** format,
+- the **library index** (`index.json`) and the URLs of pages,
+- how a **section, theme or bundle** looks or behaves once the app has a newer idea of how to draw it.
+
+What that means for you: pin the pack versions you depend on, read the [changelog](../CHANGELOG.md) before updating, and expect to re-save a pack you made once after a format change. Breaking changes will always be written in the changelog under their own heading, and the checks in this repository will tell you which of your packs need attention. The notice goes away when the project reaches 2.0.
+
 ## The file
 
 | What | File | Code |
@@ -20,7 +33,8 @@ The **code** (like `K7QM-3XRD`) is worked out from the id, so it never changes a
 - the `format` is at least what the pack really uses, and `requires`, if there, looks like `{ "app": "0.10.0" }`;
 - the licence is one of `CC0-1.0`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `MIT`, `Apache-2.0`, `ISC` or `Unlicense`, which let everyone use and share it;
 - an author, a description of at least one sentence, and one to six lower-case tags;
-- the size: under 400 KB;
+- the size: under 400 KB (a pack with an embedded font will be close to it);
+- **panels, a drawing kit and a theme's extras** (format 6) are read by OpenTick like everything else: a panel on a page that does not exist, a font that is not woff2, a stencil with no usable strokes, or any part OpenTick had to leave out is a failure, and so is a pack that names a section such as `focus` or `drawings` but says a lower `format` than 6;
 - themes are readable: text on the background and on the sidebar at least 3:1 (4.5:1 recommended), text on the accent at least 3:1;
 - every permission is one OpenTick knows, and every action's permissions are listed;
 - text that looks like personal data (an email address, a phone number) is flagged for the reviewer; icons' drawings and theme CSS are not scanned as prose;
@@ -55,13 +69,14 @@ A person reads every pack before it is merged. A pack is accepted when it is:
 - **useful** to other people, and honest about what it is;
 - **yours**, or shared under a licence that allows it;
 - **free of personal data**, advertising, link farms, and anything hateful, sexual or illegal;
-- **careful with permissions**: every permission used, optional, as narrow as it can be and explained in plain words.
+- **careful with permissions**: every permission used, optional, as narrow as it can be and explained in plain words;
+- **readable, if it has code**: a [panel with code](panels.md#panels-with-code) is read **line by line** by the reviewer before it is merged. The code has to be plain, commented where it is not obvious, and not minified or disguised; it must do what the panel says it does, change something only because a person pressed a button, and ask for only the permissions it uses. (The sandbox keeps the code from the internet whatever it says, but the person is trusting the pack with their data, so the reviewer reads it anyway.)
 
 The review can ask for changes; it is not personal.
 
 ## After the merge
 
-The website and `index.json` are rebuilt and the code works in every OpenTick within a few minutes. People who already have an earlier version see that an update exists the next time they check ([Updates](updates.md)).
+The website and `index.json` are rebuilt and the code works in every OpenTick within a few minutes. The same build **takes the [screenshots](screenshots.md)** of every pack and bundle in a real OpenTick, once for each look, so your pack's page shows what it really looks like; there is nothing to upload. People who already have an earlier version see that an update exists the next time they check ([Updates](updates.md)).
 
 - **Update:** change the same file and **raise `version`**. The pull request gets every check a new pack gets, and the comment also lists how it differs from the published version (what is gone, what changed type, what new permission it asks for).
 - **Take it down:** open a pull request that deletes the file, or use the "A problem with a pack" issue. Its code stops working at the next publish. A bundle that lists the pack has to change first, and the checks say so.
