@@ -54,7 +54,8 @@ export function pageInstall(o) {
   for (const tg of new Set((p.extends || []).map(x => x.target))) grant(tg + '.extend_fields');
   return { refused: '', id: p.id, name: p.name, version: p.version, warnings: r.warnings || [], sections: i.sections.map(s => s.id), themes: (S.settings.customThemes || []).map(c => ({ id: c.id, name: c.name, css: c.css })),
     extra: i.extra || [], buttons: (p.buttons || []).length, ext: (p.extends || []).map(x => ({ target: x.target, name: x.name })),
-    icons: (p.icons || []).map(x => ({ id: p.id + '/' + x.key, name: x.name, replace: Object.keys(x.replace || {}), add: Object.keys(x.add || {}).map(k => p.id + '.' + k) })), granted };
+    icons: (p.icons || []).map(x => ({ id: p.id + '/' + x.key, name: x.name, replace: Object.keys(x.replace || {}), add: Object.keys(x.add || {}).map(k => p.id + '.' + k) })),
+    panels: (p.panels || []).map(x => ({ id: x.id, name: x.name, place: x.place || {}, height: x.height || 0, embed: x.embed || null, code: !!x.js })), draw: p.draw || null, granted };
 }
 
 // fill the installed packs' sections with realistic entries, relations, actions and extra-field values. o: { packIds, seed, records, actionRuns }

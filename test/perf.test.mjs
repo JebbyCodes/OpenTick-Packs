@@ -117,9 +117,12 @@ const whenInstalled = (id, body) => `setTimeout(function(){ try { if (!S.packs.s
 }
 // ---- a pack that adds nothing, and a file the app will not take ----
 {
-  const empty = pack('p-empty', { sections: [], themes: [] }), junk = { id: 'p-junk', file: join(tmp, 'junk.json') }; writeFileSync(junk.file, '{ nope');
-  const res = await measure({ app, packs: [empty, junk], ...quick });
-  assert.equal(res.results[0].status, 'fail'); assert.equal(res.results[1].status, 'fail'); assert.ok(res.results[1].errors.some(e => /could not run this pack/.test(e)), res.results[1].errors.join('\n'));
+  const empty = pack('p-empty', { sections: [], themes: [], panels: [] }), onlyPanel = pack('p-only-panel', { sections: [], themes: [], format: 6, panels: [{ id: 'timer', name: 'Timer', place: { page: 'focus' }, embed: { type: 'focus.timer' } }] }), junk = { id: 'p-junk', file: join(tmp, 'junk.json') }; writeFileSync(junk.file, '{ nope');
+  const res = await measure({ app, packs: [empty, onlyPanel, junk], ...quick });
+  assert.equal(res.results[0].status, 'fail');
+  assert.deepEqual(res.results[1].errors, [], 'a format-6 panel-only pack is not empty');
+  assert.notEqual(res.results[1].status, 'fail');
+  assert.equal(res.results[2].status, 'fail'); assert.ok(res.results[2].errors.some(e => /could not run this pack/.test(e)), res.results[2].errors.join('\n'));
 }
 // ---- a clean pack right after a bad one is not affected by it ----
 {
