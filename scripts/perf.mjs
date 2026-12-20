@@ -104,13 +104,14 @@ async function preflight(ctx) {
 async function prepare(ctx, target, start, { populate }) {
   const h = await open(ctx.browser, ctx.url, { viewport: ctx.vps[0], throttle: 1, seed: start });
   try {
-    const meta = { members: [], warnings: [], sections: [], themes: [], extra: [], buttons: 0, ext: [], icons: [], granted: 0 };
+    const meta = { members: [], warnings: [], sections: [], themes: [], extra: [], buttons: 0, ext: [], icons: [], panels: [], draw: null, granted: 0 };
     for (const m of target.members) {
       let text; try { text = readFileSync(m.file, 'utf8'); } catch (e) { throw new CheckError('pack', 'missing-file', `${target.kind === 'bundle' ? 'The bundle lists' : 'The check could not run this pack:'} ${m.id}, but its file ${basename(m.file)} cannot be read.`); }
       const r = await h.page.evaluate(pageInstall, { text, src: { kind: 'file' } });
       if (r.refused) throw new CheckError('pack', 'refused', `The check could not run this pack: OpenTick refused the file${target.kind === 'bundle' ? ` of ${m.id}` : ''}: ${r.refused}`);
       meta.members.push({ id: r.id, name: r.name }); meta.warnings.push(...r.warnings); meta.sections.push(...r.sections); meta.themes.push(...r.themes.filter(t => !meta.themes.some(x => x.id === t.id))); meta.extra.push(...r.extra);
       meta.buttons += r.buttons; meta.ext.push(...r.ext); meta.icons.push(...r.icons); meta.granted += r.granted.length;
+      meta.panels.push(...r.panels); if (!meta.draw && r.draw) meta.draw = r.draw;
     }
     let gen = null;
     if (populate && meta.sections.length + meta.ext.length) gen = await h.page.evaluate(pageGenerate, { packIds: meta.members.map(x => x.id), seed: ctx.seed, records: perSection(ctx.records, meta.sections.length), actionRuns: 12 });
@@ -259,7 +260,7 @@ async function checkTarget(ctx, target, index, pre) {
     for (const w of shipped.meta.warnings) r.errors.push('OpenTick had to change the pack while reading it: ' + w);
     for (const e of [...shipped.errors, ...full.errors]) if (!pre.baseErrors.has(e)) r.errors.push('While installing: ' + e);
     for (const u of [...shipped.external, ...full.external]) r.errors.push('The app tried to go online while installing: ' + u);
-    if (!meta.sections.length && !meta.themes.length && !meta.extra.length && !meta.buttons && !meta.ext.length && !meta.icons.length) r.errors.push('Nothing was added by installing it.');
+    if (!meta.sections.length && !meta.themes.length && !meta.extra.length && !meta.buttons && !meta.ext.length && !meta.icons.length && !meta.panels.length && !meta.draw) r.errors.push('Nothing was added by installing it.');
     r.data = full.gen ? { entriesPerSection: perSection(ctx.records, meta.sections.length), sections: full.gen.sections, tasks: full.gen.made.tasks, notes: full.gen.made.notes, links: full.gen.links, actions: full.gen.actions.map(a => ({ section: a.section, action: a.action, op: a.op, tried: a.tried, ok: a.ok, refused: a.refused, failed: a.failed, ms: a.ms })), extraFieldValues: full.gen.extFilled, referencesFilled: full.gen.refsFilled, fieldRuleProblems: full.gen.problems } : { entriesPerSection: 0, note: 'The pack has no sections or extra fields to fill.' };
     if (full.gen) {
       for (const a of full.gen.actions) if (a.failed) r.errors.push(`The button “${a.action}” in “${a.section}” did not work on ${a.failed} of ${a.tried} entries: ${a.why.join(' / ')}`);
