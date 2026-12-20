@@ -1,15 +1,15 @@
 {
   "opentick": "pack",
-  "format": 3,
+  "format": 6,
   "id": "pomodoro-timer",
   "name": "Pomodoro timer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "JebbyCodes",
-  "description": "Reusable Pomodoro work and break profiles, with quick access to OpenTick's built-in focus timer.",
+  "description": "A standalone Pomodoro timer with adjustable work and break durations, long-break cycles and optional automatic next periods.",
   "license": "Unlicense",
   "homepage": "https://github.com/JebbyCodes/OpenTick-Packs",
   "requires": {
-    "app": "0.10.3"
+    "app": "0.11.0"
   },
   "tags": [
     "pomodoro",
@@ -17,293 +17,18 @@
     "timer",
     "study"
   ],
-  "sections": [
+  "panels": [
     {
-      "key": "profiles",
-      "name": "Pomodoro profiles",
-      "icon": "timer",
-      "color": "#d65d0e",
-      "title": "Profile",
-      "view": "cards",
-      "sort": {
-        "f": "created",
-        "dir": "desc"
+      "id": "pomodoro",
+      "name": "Pomodoro timer",
+      "place": {
+        "page": "home",
+        "at": "top"
       },
-      "groups": [
-        {
-          "key": "durations",
-          "name": "Block durations"
-        },
-        {
-          "key": "cycle",
-          "name": "Cycle ratio"
-        },
-        {
-          "key": "behaviour",
-          "name": "Timer behaviour"
-        },
-        {
-          "key": "notes",
-          "name": "Notes"
-        }
-      ],
-      "fields": [
-        {
-          "key": "focus-min",
-          "name": "Work block",
-          "type": "number",
-          "group": "durations",
-          "min": 1,
-          "max": 180,
-          "integer": true,
-          "default": 25,
-          "format": {
-            "unit": "min",
-            "decimals": 0
-          },
-          "description": "Length of each focus block. OpenTick's timer allows up to 180 minutes."
-        },
-        {
-          "key": "short-min",
-          "name": "Short break",
-          "type": "number",
-          "group": "durations",
-          "min": 1,
-          "max": 60,
-          "integer": true,
-          "default": 5,
-          "format": {
-            "unit": "min",
-            "decimals": 0
-          },
-          "description": "The break after an ordinary work block."
-        },
-        {
-          "key": "long-min",
-          "name": "Long break",
-          "type": "number",
-          "group": "durations",
-          "min": 1,
-          "max": 120,
-          "integer": true,
-          "default": 15,
-          "format": {
-            "unit": "min",
-            "decimals": 0
-          },
-          "description": "The longer break after the selected number of work blocks."
-        },
-        {
-          "key": "long-after",
-          "name": "Work blocks before long break",
-          "type": "select",
-          "group": "cycle",
-          "opts": [
-            "2",
-            "3",
-            "4",
-            "5",
-            "6",
-            "8"
-          ],
-          "default": "4",
-          "description": "Matches the 'Long break after' setting in OpenTick's Focus timer."
-        },
-        {
-          "key": "next-period",
-          "name": "Automatic next period",
-          "type": "select",
-          "group": "behaviour",
-          "opts": [
-            "off",
-            "break",
-            "all"
-          ],
-          "default": "off",
-          "description": "Matches OpenTick's 'Next period' setting: off waits for you, break starts breaks automatically, all starts every next period automatically."
-        },
-        {
-          "key": "profile-notes",
-          "name": "Notes",
-          "type": "note",
-          "group": "notes",
-          "maxLength": 1000,
-          "placeholder": "What this schedule is useful for, or adjustments to try."
-        }
-      ],
-      "templates": [
-        {
-          "key": "custom",
-          "name": "Blank custom profile",
-          "title": "Custom profile",
-          "values": {
-            "focus-min": 25,
-            "short-min": 5,
-            "long-min": 15,
-            "long-after": "4",
-            "next-period": "off"
-          }
-        },
-        {
-          "key": "classic",
-          "name": "Classic 25 / 5",
-          "title": "Classic Pomodoro",
-          "values": {
-            "focus-min": 25,
-            "short-min": 5,
-            "long-min": 15,
-            "long-after": "4",
-            "next-period": "off"
-          }
-        },
-        {
-          "key": "deep",
-          "name": "Deep work 50 / 10",
-          "title": "Deep work",
-          "values": {
-            "focus-min": 50,
-            "short-min": 10,
-            "long-min": 25,
-            "long-after": "3",
-            "next-period": "off"
-          }
-        }
-      ],
-      "entries": [
-        {
-          "key": "classic",
-          "title": "Classic Pomodoro",
-          "vals": {
-            "focus-min": 25,
-            "short-min": 5,
-            "long-min": 15,
-            "long-after": "4",
-            "next-period": "off"
-          },
-          "notes": "25 minutes of focused work, a 5-minute short break, and a 15-minute long break after four work blocks."
-        },
-        {
-          "key": "short-blocks",
-          "title": "Short study blocks",
-          "vals": {
-            "focus-min": 40,
-            "short-min": 8,
-            "long-min": 20,
-            "long-after": "4",
-            "next-period": "off"
-          },
-          "notes": "A shorter cycle for tasks that benefit from more frequent pauses."
-        },
-        {
-          "key": "deep-work",
-          "title": "Deep work",
-          "vals": {
-            "focus-min": 50,
-            "short-min": 10,
-            "long-min": 25,
-            "long-after": "3",
-            "next-period": "off"
-          },
-          "notes": "Longer focus blocks, with a longer recovery break after three work blocks."
-        },
-        {
-          "key": "extended-focus",
-          "title": "Extended focus",
-          "vals": {
-            "focus-min": 90,
-            "short-min": 20,
-            "long-min": 30,
-            "long-after": "2",
-            "next-period": "off"
-          },
-          "notes": "An extended schedule with a long break after two work blocks."
-        }
-      ],
-      "ui": {
-        "look": {
-          "accent": "#d65d0e",
-          "radius": "lg",
-          "density": "cozy",
-          "surface": "soft"
-        },
-        "header": {
-          "tagline": "Save reusable work / break schedules. To use a profile, copy its values into Settings → Sound & focus → Focus timer; then start the native timer below.",
-          "banner": "tint"
-        },
-        "summary": [
-          {
-            "label": "Profiles",
-            "calc": "count"
-          },
-          {
-            "label": "Average work block",
-            "calc": "avg",
-            "field": "focus-min"
-          },
-          {
-            "label": "Average short break",
-            "calc": "avg",
-            "field": "short-min"
-          }
-        ],
-        "card": {
-          "title": "{title}",
-          "subtitle": "{focus-min} min work · {short-min} min break",
-          "badge": "long-after",
-          "meta": [
-            "long-min",
-            "next-period"
-          ]
-        },
-        "views": [
-          "cards",
-          "list",
-          "table"
-        ],
-        "empty": "Add a profile to save your own work-block, break and long-break ratio."
-      }
-    }
-  ],
-  "buttons": [
-    {
-      "key": "start-timer",
-      "name": "Start / pause focus timer",
-      "icon": "timer",
-      "color": "#d65d0e",
-      "act": "timer",
-      "mode": "sticky",
-      "anchor": "br",
-      "ox": 18,
-      "oy": 18,
-      "size": "md"
-    },
-    {
-      "key": "new-profile",
-      "name": "New Pomodoro profile",
-      "icon": "plus",
-      "act": "entry",
-      "arg": {
-        "sec": "profiles"
-      },
-      "mode": "sticky",
-      "anchor": "tr",
-      "ox": 18,
-      "oy": 18,
-      "size": "md"
-    },
-    {
-      "key": "open-profiles",
-      "name": "Open Pomodoro profiles",
-      "icon": "layers",
-      "act": "go",
-      "arg": {
-        "sec": "profiles"
-      },
-      "mode": "sticky",
-      "anchor": "tr",
-      "ox": 18,
-      "oy": 86,
-      "size": "md"
+      "height": 620,
+      "html": "<div class=\"pomo-card\"><p>Starting Pomodoro timer…</p></div>",
+      "css": ".pomo-card{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text)}\n.pomo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}\n.eyebrow{font-size:11px;letter-spacing:1.2px;color:var(--muted);font-weight:700}\n.pomo-head h2{font-size:22px;margin:3px 0}\n.muted{color:var(--muted)}\n.status{font-size:11px;font-weight:700;letter-spacing:.7px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--acc)}\n.timer-face{text-align:center;padding:20px 12px 16px}\n.mode{font-size:14px;font-weight:700;color:var(--acc)}\n.clock{font-size:64px;line-height:1.15;font-weight:750;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:5px 0 14px}\nprogress{width:100%;height:10px;accent-color:var(--acc)}\n.timer-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}\n.main-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 20px}\n.pomo-card button{border:1px solid var(--line);border-radius:9px;padding:8px 13px;background:var(--bg);color:var(--text);font-weight:600}\n.pomo-card button.primary{background:var(--acc);color:var(--on-acc);border-color:var(--acc);min-width:100px}\n.settings{border-top:1px solid var(--line);padding-top:14px}\n.settings-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:7px}\n.settings-heading span{font-size:12px}\n.setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}\n.stepper{display:flex;align-items:center;gap:9px}\n.stepper strong{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}\n.stepper button{padding:4px 10px;min-width:32px}\n.footer-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:13px}\n.hint{font-size:11px;color:var(--muted);margin:13px 0 0}",
+      "js": "const settings = { focus: 25, short: 5, long: 15, longAfter: 4 };\nconst longSteps = [2, 3, 4, 5, 6, 8];\nlet mode = 'focus';\nlet remaining = settings.focus * 60;\nlet periodTotal = settings.focus * 60;\nlet running = false;\nlet endAt = 0;\nlet autoStart = false;\nlet completed = 0;\nlet sinceLong = 0;\nlet hasStarted = false;\nlet lastPaint = -1;\n\nfunction duration() {\n  return settings[mode];\n}\n\nfunction clock(seconds) {\n  const m = Math.floor(seconds / 60);\n  const s = seconds % 60;\n  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');\n}\n\nfunction render() {\n  const total = Math.max(1, periodTotal);\n  const progress = Math.max(0, Math.min(100, Math.round((1 - remaining / total) * 100)));\n  const labels = { focus: 'Focus', short: 'Short break', long: 'Long break' };\n  const status = running ? 'RUNNING' : (hasStarted ? 'PAUSED' : 'READY');\n  const nextLabel = mode === 'focus' ? 'Next: ' + (sinceLong + 1 >= settings.longAfter ? 'long break' : 'short break') : 'Next: focus';\n  ot.render(\n    '<div class=\"pomo-card\">' +\n      '<div class=\"pomo-head\"><div><div class=\"eyebrow\">OPENTICK PACK</div><h2>Pomodoro timer</h2><p class=\"muted\">A timer independent of OpenTick’s built-in Focus timer.</p></div><span class=\"status\">' + status + '</span></div>' +\n      '<div class=\"timer-face\"><div class=\"mode\">' + labels[mode] + '</div><div class=\"clock\">' + clock(remaining) + '</div><progress max=\"100\" value=\"' + progress + '\"></progress><div class=\"timer-meta\"><span>' + nextLabel + '</span><span>' + completed + ' focus blocks completed</span></div></div>' +\n      '<div class=\"main-controls\"><button class=\"primary\" data-ot=\"toggle\">' + (running ? 'Pause' : 'Start') + '</button><button data-ot=\"reset\">Reset period</button><button data-ot=\"skip\">Skip period</button></div>' +\n      '<div class=\"settings\"><div class=\"settings-heading\"><strong>Durations</strong><span class=\"muted\">Adjust future blocks; an idle block updates immediately</span></div>' +\n        '<div class=\"setting-row\"><span>Work block</span><div class=\"stepper\"><button data-ot=\"focus-minus\" aria-label=\"Decrease work duration\">−</button><strong>' + settings.focus + ' min</strong><button data-ot=\"focus-plus\" aria-label=\"Increase work duration\">+</button></div></div>' +\n        '<div class=\"setting-row\"><span>Short break</span><div class=\"stepper\"><button data-ot=\"short-minus\" aria-label=\"Decrease short break\">−</button><strong>' + settings.short + ' min</strong><button data-ot=\"short-plus\" aria-label=\"Increase short break\">+</button></div></div>' +\n        '<div class=\"setting-row\"><span>Long break</span><div class=\"stepper\"><button data-ot=\"long-minus\" aria-label=\"Decrease long break\">−</button><strong>' + settings.long + ' min</strong><button data-ot=\"long-plus\" aria-label=\"Increase long break\">+</button></div></div>' +\n        '<div class=\"setting-row\"><span>Long break after</span><div class=\"stepper\"><button data-ot=\"cycle-minus\" aria-label=\"Decrease work blocks before long break\">−</button><strong>' + settings.longAfter + ' blocks</strong><button data-ot=\"cycle-plus\" aria-label=\"Increase work blocks before long break\">+</button></div></div>' +\n      '</div>' +\n      '<div class=\"footer-controls\"><span class=\"muted\">Automatic next period</span><button data-ot=\"auto\">' + (autoStart ? 'On' : 'Off') + '</button></div>' +\n      '<p class=\"hint\">Keep this panel open while timing. This pack timer does not run as a background service.</p>' +\n    '</div>'\n  );\n  lastPaint = remaining;\n}\n\nfunction start() {\n  if (remaining <= 0) {\n    remaining = duration() * 60;\n    periodTotal = remaining;\n  }\n  running = true;\n  hasStarted = true;\n  endAt = Date.now() + remaining * 1000;\n  lastPaint = -1;\n  render();\n}\n\nfunction pause() {\n  remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));\n  running = false;\n  endAt = 0;\n  hasStarted = true;\n  lastPaint = -1;\n  render();\n}\n\nfunction advance(countFocus) {\n  if (mode === 'focus') {\n    if (countFocus) {\n      completed += 1;\n      sinceLong += 1;\n    }\n    const longDue = sinceLong >= settings.longAfter;\n    mode = longDue ? 'long' : 'short';\n    if (longDue) sinceLong = 0;\n  } else {\n    mode = 'focus';\n  }\n  remaining = duration() * 60;\n  periodTotal = remaining;\n  running = false;\n  endAt = 0;\n  hasStarted = false;\n  if (autoStart) {\n    running = true;\n    hasStarted = true;\n    endAt = Date.now() + remaining * 1000;\n  }\n  lastPaint = -1;\n  render();\n}\n\nfunction finishPeriod() {\n  const finished = mode;\n  advance(finished === 'focus');\n  ot.toast(finished === 'focus' ? 'Focus block complete. Your break is ready.' : 'Break complete. Ready for another focus block.');\n}\n\nfunction skipPeriod() {\n  const skipped = mode;\n  advance(false);\n  ot.toast(skipped === 'focus' ? 'Focus period skipped.' : 'Break period skipped.');\n}\n\nfunction adjust(which, amount, min, max) {\n  settings[which] = Math.max(min, Math.min(max, settings[which] + amount));\n  if (!running && mode === which && !hasStarted) {\n    remaining = settings[which] * 60;\n    periodTotal = remaining;\n  }\n  lastPaint = -1;\n  render();\n}\n\nfunction adjustCycle(amount) {\n  const index = longSteps.indexOf(settings.longAfter);\n  settings.longAfter = longSteps[Math.max(0, Math.min(longSteps.length - 1, index + amount))];\n  render();\n}\n\nfunction tick() {\n  if (!running) return;\n  const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));\n  if (left <= 0) {\n    finishPeriod();\n    return;\n  }\n  if (left !== lastPaint) {\n    remaining = left;\n    render();\n  }\n}\n\not.on('ready', () => {\n  render();\n  ot.every(250, tick);\n});\not.on('click', 'toggle', () => running ? pause() : start());\not.on('click', 'reset', () => {\n  running = false;\n  endAt = 0;\n  remaining = duration() * 60;\n  periodTotal = remaining;\n  hasStarted = false;\n  lastPaint = -1;\n  render();\n  ot.toast('Current period reset.');\n});\not.on('click', 'skip', skipPeriod);\not.on('click', 'auto', () => {\n  autoStart = !autoStart;\n  render();\n});\not.on('click', 'focus-minus', () => adjust('focus', -1, 1, 180));\not.on('click', 'focus-plus', () => adjust('focus', 1, 1, 180));\not.on('click', 'short-minus', () => adjust('short', -1, 1, 60));\not.on('click', 'short-plus', () => adjust('short', 1, 1, 60));\not.on('click', 'long-minus', () => adjust('long', -1, 1, 120));\not.on('click', 'long-plus', () => adjust('long', 1, 1, 120));\not.on('click', 'cycle-minus', () => adjustCycle(-1));\not.on('click', 'cycle-plus', () => adjustCycle(1));"
     }
   ]
 }
