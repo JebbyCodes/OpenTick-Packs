@@ -1,0 +1,413 @@
+{
+  "opentick": "pack",
+  "format": 3,
+  "id": "failure-tracker",
+  "name": "Failure tracker",
+  "version": "1.0.0",
+  "author": "JebbyCodes",
+  "license": "Unlicense",
+  "homepage": "https://github.com/JebbyCodes/OpenTick",
+  "description": "Adds failure status fields to tasks and a linked Failure Log for recording causes, impact, lessons learned and retry plans.",
+  "requires": {
+    "app": "0.10.0"
+  },
+  "tags": [
+    "tasks",
+    "failure",
+    "productivity"
+  ],
+  "extends": [
+    {
+      "target": "tasks",
+      "key": "failure-tracker",
+      "name": "Failure tracker",
+      "row": [
+        "failure-status",
+        "failure-category"
+      ],
+      "groups": [
+        {
+          "key": "outcome",
+          "name": "Failure outcome"
+        },
+        {
+          "key": "review",
+          "name": "Review and recovery"
+        }
+      ],
+      "fields": [
+        {
+          "key": "failure-status",
+          "name": "Failure status",
+          "type": "select",
+          "group": "outcome",
+          "opts": [
+            "Failed",
+            "Retrying",
+            "Resolved",
+            "Accepted"
+          ],
+          "description": "This is a pack field, not OpenTick's built-in task status."
+        },
+        {
+          "key": "failure-category",
+          "name": "Failure category",
+          "type": "select",
+          "group": "outcome",
+          "opts": [
+            "Blocked by a dependency",
+            "Technical issue",
+            "Incorrect approach",
+            "Insufficient time or resources",
+            "Missing information",
+            "Requirements changed",
+            "Quality or test failure",
+            "External issue",
+            "Other"
+          ],
+          "visibleWhen": {
+            "field": "failure-status",
+            "filled": true
+          }
+        },
+        {
+          "key": "failure-date",
+          "name": "Date failed",
+          "type": "date",
+          "group": "outcome",
+          "default": "today",
+          "max": "today",
+          "visibleWhen": {
+            "field": "failure-status",
+            "filled": true
+          }
+        },
+        {
+          "key": "failure-reason",
+          "name": "What happened",
+          "type": "note",
+          "group": "review",
+          "maxLength": 3000,
+          "placeholder": "Record the obstacle or why the attempt did not succeed.",
+          "visibleWhen": {
+            "field": "failure-status",
+            "filled": true
+          }
+        },
+        {
+          "key": "failure-lesson",
+          "name": "Lesson learned",
+          "type": "note",
+          "group": "review",
+          "maxLength": 2000,
+          "placeholder": "What would you change next time?",
+          "visibleWhen": {
+            "field": "failure-status",
+            "filled": true
+          }
+        },
+        {
+          "key": "retry-date",
+          "name": "Planned retry date",
+          "type": "date",
+          "group": "review",
+          "visibleWhen": {
+            "field": "failure-status",
+            "equals": "Retrying"
+          }
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "key": "failures",
+      "name": "Failure Log",
+      "icon": "alert",
+      "color": "#d65d0e",
+      "title": "Failure",
+      "view": "cards",
+      "checkable": false,
+      "sort": {
+        "f": "created",
+        "dir": "desc"
+      },
+      "group": "state",
+      "groups": [
+        {
+          "key": "incident",
+          "name": "Failure details"
+        },
+        {
+          "key": "follow-up",
+          "name": "Follow-up"
+        }
+      ],
+      "fields": [
+        {
+          "key": "state",
+          "name": "Follow-up state",
+          "type": "select",
+          "group": "follow-up",
+          "default": "Open",
+          "opts": [
+            "Open",
+            "Investigating",
+            "Retrying",
+            "Resolved",
+            "Accepted"
+          ],
+          "description": "Tracks the failure record, independently of the linked task."
+        },
+        {
+          "key": "category",
+          "name": "Failure category",
+          "type": "select",
+          "group": "incident",
+          "opts": [
+            "Blocked by a dependency",
+            "Technical issue",
+            "Incorrect approach",
+            "Insufficient time or resources",
+            "Missing information",
+            "Requirements changed",
+            "Quality or test failure",
+            "External issue",
+            "Other"
+          ]
+        },
+        {
+          "key": "impact",
+          "name": "Impact",
+          "type": "select",
+          "group": "incident",
+          "opts": [
+            "Low",
+            "Medium",
+            "High",
+            "Critical"
+          ]
+        },
+        {
+          "key": "failed-on",
+          "name": "Date failed",
+          "type": "date",
+          "group": "incident",
+          "default": "today",
+          "max": "today"
+        },
+        {
+          "key": "attempt",
+          "name": "Attempt number",
+          "type": "number",
+          "group": "incident",
+          "min": 1,
+          "max": 99,
+          "integer": true,
+          "default": 1
+        },
+        {
+          "key": "reason",
+          "name": "What happened",
+          "type": "note",
+          "group": "incident",
+          "maxLength": 4000,
+          "placeholder": "Describe what failed, what you observed and any relevant context."
+        },
+        {
+          "key": "cause",
+          "name": "Likely cause",
+          "type": "note",
+          "group": "incident",
+          "maxLength": 3000,
+          "placeholder": "What do you think caused the failure?"
+        },
+        {
+          "key": "lesson",
+          "name": "Lesson learned",
+          "type": "note",
+          "group": "follow-up",
+          "maxLength": 3000,
+          "placeholder": "What should change next time?"
+        },
+        {
+          "key": "next-step",
+          "name": "Next step",
+          "type": "note",
+          "group": "follow-up",
+          "maxLength": 2000,
+          "placeholder": "A concrete action to unblock or retry the task."
+        },
+        {
+          "key": "retry-date",
+          "name": "Retry date",
+          "type": "date",
+          "group": "follow-up",
+          "visibleWhen": {
+            "field": "state",
+            "equals": "Retrying"
+          }
+        },
+        {
+          "key": "resolved-on",
+          "name": "Resolved on",
+          "type": "date",
+          "group": "follow-up",
+          "visibleWhen": {
+            "field": "state",
+            "in": [
+              "Resolved",
+              "Accepted"
+            ]
+          }
+        },
+        {
+          "key": "reviewed",
+          "name": "Lessons reviewed",
+          "type": "check",
+          "group": "follow-up",
+          "description": "Tick when the cause and lesson have been reviewed."
+        }
+      ],
+      "actions": [
+        {
+          "id": "link-task",
+          "name": "Link affected task",
+          "icon": "link",
+          "op": "link_task"
+        },
+        {
+          "id": "retry-linked",
+          "name": "Retry linked task",
+          "icon": "refresh",
+          "op": "reopen_linked"
+        },
+        {
+          "id": "create-retry",
+          "name": "Create retry task",
+          "icon": "plus",
+          "op": "create_task",
+          "link": true,
+          "map": {
+            "title": "Retry: {title}",
+            "due": "{retry-date}",
+            "notes": "Retry created from Failure Log: {title}.\n\nCategory: {category}\nWhat happened: {reason}\nLikely cause: {cause}\nLesson learned: {lesson}\nNext step: {next-step}",
+            "tags": "retry"
+          }
+        },
+        {
+          "id": "complete-linked",
+          "name": "Mark linked task completed",
+          "icon": "check-circle",
+          "op": "complete_linked"
+        }
+      ],
+      "related": [
+        {
+          "target": "tasks",
+          "fields": [
+            "title",
+            "status",
+            "due-date"
+          ],
+          "title": "Linked task"
+        }
+      ],
+      "entries": []
+    }
+  ],
+  "buttons": [
+    {
+      "key": "log-failure",
+      "name": "Log failure",
+      "icon": "alert",
+      "color": "#d65d0e",
+      "act": "entry",
+      "arg": {
+        "sec": "failures"
+      },
+      "mode": "sticky",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 90,
+      "size": "md"
+    },
+    {
+      "key": "open-failures",
+      "name": "Failure log",
+      "icon": "clipboard",
+      "act": "go",
+      "arg": {
+        "sec": "failures"
+      },
+      "mode": "sticky",
+      "anchor": "br",
+      "ox": 18,
+      "oy": 148,
+      "size": "sm"
+    }
+  ],
+  "permissions": {
+    "sections": [
+      {
+        "id": "tasks",
+        "reason": "So a failure record can be linked to a task, show that task, and reopen or complete it when you choose.",
+        "capabilities": [
+          {
+            "id": "search_records",
+            "scope": {
+              "fields": [
+                "title"
+              ]
+            },
+            "required": false,
+            "reason": "Find the task you choose to link to a failure record, by its title."
+          },
+          {
+            "id": "view_record_summary",
+            "scope": {
+              "fields": [
+                "title",
+                "status",
+                "due-date"
+              ]
+            },
+            "required": false,
+            "reason": "Show the linked task's title, status and due date."
+          },
+          {
+            "id": "link_records",
+            "required": false,
+            "reason": "Link the task you select to its failure record."
+          },
+          {
+            "id": "view_relationships",
+            "required": false,
+            "reason": "Show and act on tasks linked to a failure record."
+          },
+          {
+            "id": "reopen_record",
+            "scope": {
+              "records": "pack-linked"
+            },
+            "required": false,
+            "reason": "Reopen a task linked to the failure record when you choose Retry linked task."
+          },
+          {
+            "id": "complete_record",
+            "scope": {
+              "records": "pack-linked"
+            },
+            "required": false,
+            "reason": "Complete a task linked to the failure record after it has succeeded."
+          },
+          {
+            "id": "create_record",
+            "required": false,
+            "reason": "Create a new retry task from a failure record when you press Create retry task."
+          }
+        ]
+      }
+    ]
+  }
+}
